@@ -30,6 +30,11 @@ class ChunkIndex:
         self._index = faiss.IndexFlatIP(vectors.shape[1])
         self._index.add(vectors)
 
+    @property
+    def paths(self) -> list[str]:
+        """Every file of the repo, once."""
+        return list(dict.fromkeys(stored.chunk.path for stored in self._chunks))
+
     def search(self, question_vector: np.ndarray, count: int) -> list[SearchResult]:
         """Return the closest chunks, best first."""
         question_vector = question_vector.copy()

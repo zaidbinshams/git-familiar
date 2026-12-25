@@ -1,10 +1,8 @@
 """Index a repo and follow its progress."""
 
-import asyncio
-from typing import Annotated
+from fastapi import APIRouter, Response
 
-from fastapi import APIRouter, Depends, Request, Response
-
+from app.deps import EmbedderDep, JobsDep, StorageDep, find_saved
 from app.errors import RepoNotIndexed
 from app.jobs import IndexingJobs, Job
 from app.models import (
@@ -14,29 +12,10 @@ from app.models import (
     RepoStatus,
     SavedRepoDetails,
 )
-from core.ingest.github import RepoName, parse_repo_url
-from core.providers.base import Embedder
-from core.storage import Storage, StoredRepo
+from core.ingest.github import parse_repo_url
+from core.storage import StoredRepo
 
 router = APIRouter(prefix="/api/repos", tags=["repos"])
-
-
-# Created once, when the server starts (see main.py).
-def get_storage(request: Request) -> Storage:
-    return request.app.state.storage
-
-
-def get_embedder(request: Request) -> Embedder:
-    return request.app.state.embedder
-
-
-def get_jobs(request: Request) -> IndexingJobs:
-    return request.app.state.jobs
-
-
-StorageDep = Annotated[Storage, Depends(get_storage)]
-EmbedderDep = Annotated[Embedder, Depends(get_embedder)]
-JobsDep = Annotated[IndexingJobs, Depends(get_jobs)]
 
 
 @router.post(
@@ -61,7 +40,7 @@ async def start_indexing(
     and an interrupted one goes on where it stopped.
     """
     repo = parse_repo_url(body.url)
-    saved = await _find_saved(repo, storage, embedder)
+    saved = await find_saved(repo, storage, embedder)
     if saved and saved.is_ready:
         return _saved_status(saved)
     response.status_code = 202
@@ -82,7 +61,7 @@ async def get_status(
         return _job_status(job, jobs)
 
     # A finished job knows the new name of a renamed repo.
-    saved = await _find_saved(job.repo if job else repo, storage, embedder)
+    saved = await find_saved(job.repo if job else repo, storage, embedder)
     if saved and saved.is_ready:
         return _saved_status(saved)
     if job and job.error:
@@ -90,14 +69,6 @@ async def get_status(
     if saved:
         return _saved_status(saved)
     raise RepoNotIndexed()
-
-
-async def _find_saved(
-    repo: RepoName, storage: Storage, embedder: Embedder
-) -> StoredRepo | None:
-    """Leaves out repos that were indexed with another model, which can't be searched."""
-    saved = await asyncio.to_thread(storage.find_repo, repo)
-    return saved if saved and saved.embedding_model == embedder.model else None
 
 
 def _job_status(job: Job, jobs: IndexingJobs) -> RepoStatus:

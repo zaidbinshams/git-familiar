@@ -3,8 +3,8 @@
 Paste a public GitHub repo and get to know its code: an onboarding map, plus a chat whose answers
 point to the exact files and lines.
 
-> **In progress.** So far, the API can index a public repo in the background and report its progress.
-> Searching works from the terminal.
+> **In progress.** So far, the API can index a public repo and answer questions about it, with the
+> file and lines behind every claim.
 > The website only shows whether the server is running.
 
 ## Run it locally
@@ -68,11 +68,29 @@ Every chunk uses one request of Gemini's free quota, so large repos take several
 interrupted, start the same repo again and it goes on where it stopped. The result is saved in
 `backend/local.db`, or in Turso (SQLite in the cloud) if that is set in `backend/.env`.
 
-Then search it:
+## Ask a question
+
+With `POST /api/repos/{owner}/{name}/questions` on the same docs page, or from the terminal:
+
+```bash
+.venv/bin/python -m scripts.ask_repo pallets/click "how are options parsed?"
+```
+
+To see only which code is closest to a question, without an answer:
 
 ```bash
 .venv/bin/python -m scripts.search_repo pallets/click "how are options parsed?"
 ```
+
+## How it avoids making things up
+
+- Gemini only sees code that was found in the repo, and is told to say so if that doesn't answer the
+  question.
+- Plain code then checks every claim. Its citations must point to lines that Gemini was given, and
+  every name in `backticks` must appear in that code. Anything else is not shown.
+- If nothing passes, the search is reworded and tried once more. After that, the answer is "not found".
+
+These checks prove that a citation is real, not that the lines support the claim.
 
 ## Tests
 

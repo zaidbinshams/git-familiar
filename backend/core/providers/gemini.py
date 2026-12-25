@@ -1,4 +1,4 @@
-"""Uses Google's Gemini API."""
+"""Turns text into vectors with Google's Gemini API."""
 
 import asyncio
 import logging
@@ -24,6 +24,8 @@ DIMENSIONS = 768
 # How long to wait in total when Gemini says a limit per minute is reached.
 MAX_WAIT_FOR_CHUNKS = 180
 MAX_WAIT_FOR_QUESTION = 20
+
+DAILY_QUOTA_MESSAGE = "Today's free AI quota is used up. Try again tomorrow."
 
 
 @dataclass(frozen=True)
@@ -55,7 +57,7 @@ class GeminiEmbedder:
 
         Without a key, this works until something has to be embedded.
         """
-        self._client = client or (_create_client(api_key) if api_key else None)
+        self._client = client or (create_client(api_key) if api_key else None)
         self._rate = rate
         self._sleep = sleep
         self._clock = clock
@@ -112,7 +114,7 @@ class GeminiEmbedder:
             waited += seconds
 
 
-def _create_client(api_key: str) -> genai.Client:
+def create_client(api_key: str, attempts: int = 4) -> genai.Client:
     return genai.Client(
         api_key=api_key,
         http_options=types.HttpOptions(
@@ -120,7 +122,7 @@ def _create_client(api_key: str) -> genai.Client:
             # Gemini is sometimes overloaded for a moment. Error 429 (limit reached) is
             # left out on purpose, because we handle it ourselves.
             retry_options=types.HttpRetryOptions(
-                attempts=4,
+                attempts=attempts,
                 initial_delay=1,
                 exp_base=2,
                 http_status_codes=[500, 502, 503, 504],
@@ -151,14 +153,24 @@ def _seconds_to_wait(error: errors.APIError) -> float:
             raise ProviderBusy("The AI service has problems. Try again later.") from error
         raise ProviderError("The AI service refused the request.") from error
 
+    if is_daily_limit(error):
+        raise DailyQuotaReached(DAILY_QUOTA_MESSAGE) from error
+
     seconds = 30.0  # If Gemini doesn't say
-    body = error.details if isinstance(error.details, dict) else {}
-    for detail in body.get("error", {}).get("details", []):
-        for violation in detail.get("violations", []):
-            if "PerDay" in violation.get("quotaId", ""):
-                raise DailyQuotaReached(
-                    "Today's free AI quota is used up. Try again tomorrow."
-                ) from error
+    for detail in _error_details(error):
         if "retryDelay" in detail:
             seconds = float(detail["retryDelay"].removesuffix("s"))
     return seconds + 1  # The answer is rounded, so be on the safe side
+
+
+def is_daily_limit(error: errors.APIError) -> bool:
+    return any(
+        "PerDay" in violation.get("quotaId", "")
+        for detail in _error_details(error)
+        for violation in detail.get("violations", [])
+    )
+
+
+def _error_details(error: errors.APIError) -> list[dict]:
+    body = error.details if isinstance(error.details, dict) else {}
+    return body.get("error", {}).get("details", [])

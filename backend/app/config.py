@@ -15,6 +15,13 @@ class Settings(BaseSettings):
 
     # SecretStr prints as "**********", so keys can't leak into logs.
     gemini_api_key: SecretStr = SecretStr("")
+    # Tried in this order. Every model has its own free quota, and free models are
+    # often busy for a moment.
+    gemini_chat_models: list[str] = [
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
+        "gemini-helium",
+    ]
 
     # Where indexed repos are saved: Turso if set, otherwise a local file.
     turso_database_url: str = ""

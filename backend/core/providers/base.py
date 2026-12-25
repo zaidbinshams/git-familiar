@@ -7,6 +7,7 @@ with the same methods; nothing else would have to change.
 from typing import Protocol
 
 import numpy as np
+from pydantic import BaseModel
 
 from core.chunking import Chunk
 
@@ -38,4 +39,15 @@ class Embedder(Protocol):
 
     async def embed_question(self, question: str) -> np.ndarray:
         """Return a single row, as float32. Doesn't wait long: someone is watching."""
+        ...
+
+
+class ChatModel(Protocol):
+    """Writes text in a fixed structure."""
+
+    async def generate[T: BaseModel](
+        self, instructions: str, content: str, schema: type[T]
+    ) -> T:
+        """Follow the instructions for the content. The answer has the given structure,
+        but what it says is not checked."""
         ...

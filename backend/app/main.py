@@ -10,10 +10,12 @@ from pydantic import BaseModel
 
 from app.config import settings
 from app.errors import add_error_handlers
+from app.indexes import IndexCache
 from app.jobs import IndexingJobs
-from app.providers import create_embedder
-from app.routers import repos
+from app.providers import create_chat, create_embedder
+from app.routers import questions, repos
 from app.storage import open_storage
+from core.answers.loop import Answerer
 from core.indexing import index_repo
 
 
@@ -29,6 +31,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.storage = storage
     app.state.embedder = embedder
     app.state.jobs = jobs
+    app.state.indexes = IndexCache(storage)
+    app.state.answerer = Answerer(embedder, create_chat(settings))
     yield
     await jobs.stop()
 
@@ -50,6 +54,7 @@ app.add_middleware(
 
 add_error_handlers(app)
 app.include_router(repos.router)
+app.include_router(questions.router)
 
 
 class Health(BaseModel):

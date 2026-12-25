@@ -3,7 +3,7 @@
 from datetime import datetime
 from enum import StrEnum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ErrorResponse(BaseModel):
@@ -22,6 +22,14 @@ class RepoState(StrEnum):
 
 class IndexRequest(BaseModel):
     url: str = Field(max_length=500, examples=["https://github.com/pallets/flask"])
+
+
+class QuestionRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    question: str = Field(
+        min_length=3, max_length=500, examples=["Where does login happen?"]
+    )
 
 
 class SavedRepoDetails(BaseModel):

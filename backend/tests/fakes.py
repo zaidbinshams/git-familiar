@@ -1,6 +1,7 @@
 """Stand-ins for GitHub and Gemini, so that tests need no internet and no quota."""
 
 import numpy as np
+from pydantic import BaseModel
 
 from core.chunking import Chunk
 from core.ingest.errors import RepoNotFound
@@ -18,6 +19,8 @@ class FakeEmbedder:
     def __init__(self, fail_at_call: int | None = None):
         self.calls = 0
         self.fail_at_call = fail_at_call
+        self.questions: list[str] = []
+        self.question_vectors: list[list[float]] = []  # Used first, if there are any
 
     async def embed_chunks(self, chunks: list[Chunk]) -> np.ndarray:
         self.calls += 1
@@ -26,7 +29,25 @@ class FakeEmbedder:
         return np.array([[chunk.start_line, 0] for chunk in chunks], dtype="float32")
 
     async def embed_question(self, question: str) -> np.ndarray:
-        raise NotImplementedError
+        self.questions.append(question)
+        vector = self.question_vectors.pop(0) if self.question_vectors else [1, 0]
+        return np.array([vector], dtype="float32")
+
+
+class FakeChat:
+    """Gives the prepared answers, one after another. Raises those that are errors."""
+
+    def __init__(self, *answers: BaseModel | Exception):
+        self.answers = list(answers)
+        self.requests: list[str] = []
+
+    async def generate(self, instructions: str, content: str, schema):
+        self.requests.append(content)
+        answer = self.answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        assert isinstance(answer, schema)
+        return answer
 
 
 class FakeGitHub:

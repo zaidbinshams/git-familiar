@@ -18,10 +18,16 @@ class RepoNotIndexed(Exception):
         super().__init__("This repo has not been indexed yet.")
 
 
+class RepoNotReady(Exception):
+    def __init__(self):
+        super().__init__("This repo is still being indexed. Try again in a few minutes.")
+
+
 # Error class -> HTTP status and the code the website can check. A class that is not
 # listed uses the entry of its parent class.
 KNOWN_ERRORS: dict[type[Exception], tuple[int, str]] = {
     RepoNotIndexed: (404, "repo_not_indexed"),
+    RepoNotReady: (409, "repo_not_ready"),
     ingest.InvalidRepoUrl: (400, "invalid_repo_url"),
     ingest.RepoNotFound: (404, "repo_not_found"),
     ingest.RepoTooLarge: (422, "repo_too_large"),
