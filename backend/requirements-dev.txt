@@ -1,0 +1,4 @@
+-r requirements.txt
+# FastAPI's test client needs httpx2.
+httpx2==2.18.1
+pytest==9.2.0
