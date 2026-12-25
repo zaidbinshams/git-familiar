@@ -3,8 +3,8 @@
 Paste a public GitHub repo and get to know its code: an onboarding map, plus a chat whose answers
 point to the exact files and lines.
 
-> **In progress.** So far, the backend can download a public repo, pick the files worth reading and
-> split them into chunks with exact line numbers.
+> **In progress.** So far, the backend can download a public repo, pick the files worth reading,
+> split them into chunks with exact line numbers and save them.
 > The website only shows whether the server is running.
 
 ## Run it locally
@@ -49,6 +49,13 @@ This shows the chunks that will be searched and cited. Add a path to print the c
 
 ```bash
 .venv/bin/python -m scripts.show_chunks https://github.com/pallets/flask src/flask/app.py
+```
+
+This saves a repo with its chunks. It uses `backend/local.db`, or Turso (SQLite in the cloud) if
+that is set in `backend/.env`:
+
+```bash
+.venv/bin/python -m scripts.save_repo https://github.com/pallets/flask
 ```
 
 ## Tests

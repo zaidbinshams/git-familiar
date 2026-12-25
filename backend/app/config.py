@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_FOLDER = Path(__file__).resolve().parent.parent
@@ -11,6 +12,12 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BACKEND_FOLDER / ".env", extra="ignore")
 
     allowed_origins: list[str] = ["http://localhost:5173"]
+
+    # Where indexed repos are saved: Turso if set, otherwise a local file.
+    turso_database_url: str = ""
+    # SecretStr prints as "**********", so the token can't leak into logs.
+    turso_auth_token: SecretStr = SecretStr("")
+    local_database: Path = BACKEND_FOLDER / "local.db"
 
 
 settings = Settings()

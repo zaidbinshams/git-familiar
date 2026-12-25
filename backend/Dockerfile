@@ -19,6 +19,10 @@ COPY app ./app
 RUN useradd --uid 10001 app
 USER app
 
+# The app user can't write to its own code folder. This file is lost with the
+# container, so set TURSO_DATABASE_URL to keep the indexed repos.
+ENV LOCAL_DATABASE=/tmp/git-familiar.db
+
 EXPOSE 8000
 
 # Render says which port to use in $PORT. Anywhere else it is 8000.
