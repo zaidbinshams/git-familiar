@@ -13,9 +13,11 @@ class Settings(BaseSettings):
 
     allowed_origins: list[str] = ["http://localhost:5173"]
 
+    # SecretStr prints as "**********", so keys can't leak into logs.
+    gemini_api_key: SecretStr = SecretStr("")
+
     # Where indexed repos are saved: Turso if set, otherwise a local file.
     turso_database_url: str = ""
-    # SecretStr prints as "**********", so the token can't leak into logs.
     turso_auth_token: SecretStr = SecretStr("")
     local_database: Path = BACKEND_FOLDER / "local.db"
 

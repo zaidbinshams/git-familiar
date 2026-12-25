@@ -2,7 +2,7 @@
 
     .venv/bin/python -m scripts.save_repo https://github.com/owner/name
 
-Uses the database from backend/.env, or backend/local.db. There are no vectors yet.
+Uses the database from backend/.env, or backend/local.db. Add the vectors with embed_repo.
 """
 
 import asyncio
@@ -15,6 +15,7 @@ from core.chunking import split_file
 from core.ingest.archive import read_archive
 from core.ingest.errors import IngestError
 from core.ingest.github import download_repo, parse_repo_url
+from core.providers.gemini import GeminiEmbedder
 from core.settings import ChunkSize, Limits
 from core.storage import StorageError
 
@@ -32,7 +33,9 @@ def main(url: str) -> None:
     chunks = [chunk for file in files.kept for chunk in split_file(file, ChunkSize())]
 
     started = time.monotonic()
-    new = storage.save_repo(download.repo, download.commit, files, chunks, "none yet")
+    new = storage.save_repo(
+        download.repo, download.commit, files, chunks, GeminiEmbedder.model
+    )
     seconds = time.monotonic() - started
 
     print(f"Saved now:    {new.repo} at commit {new.commit[:7]}, in {seconds:.1f} s")

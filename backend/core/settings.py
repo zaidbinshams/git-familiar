@@ -24,7 +24,7 @@ class Limits:
     max_archive_entries: int = 20_000
 
     # Only the files we keep. The text limit decides how long embedding takes:
-    # Gemini's free tier handles 1 MB in roughly 10 minutes. In a larger repo, docs
+    # Gemini's free tier handles 1 MB in roughly 11 minutes. In a larger repo, docs
     # and tests are left out to make room for the code (see ingest/selection.py).
     max_text_bytes: int = 1_000_000
     max_files: int = 1_500
@@ -41,14 +41,16 @@ class Limits:
 class ChunkSize:
     """How large the pieces are that a file is split into.
 
-    One chunk should hold about one function: enough to make sense alone, but short
-    enough to be about one thing.
+    Large chunks save quota, because Gemini counts every chunk as one request. In a test
+    with 14 questions about one repo, they also found the right code more often than
+    chunks of half this size.
     """
 
-    max_lines: int = 60
+    max_lines: int = 120
 
-    # Also protects against very long lines. About 750 to 1,000 tokens.
-    max_characters: int = 3_000
+    # Also protects against very long lines. About 1,700 tokens. The embedding model
+    # reads at most 8,192.
+    max_characters: int = 6_000
 
     # Neighbouring chunks share a few lines, so code at a cut keeps some context.
     overlap_lines: int = 5

@@ -4,7 +4,7 @@ Paste a public GitHub repo and get to know its code: an onboarding map, plus a c
 point to the exact files and lines.
 
 > **In progress.** So far, the backend can download a public repo, pick the files worth reading,
-> split them into chunks with exact line numbers and save them.
+> split them into chunks with exact line numbers, save them and search them by meaning.
 > The website only shows whether the server is running.
 
 ## Run it locally
@@ -56,6 +56,22 @@ that is set in `backend/.env`:
 
 ```bash
 .venv/bin/python -m scripts.save_repo https://github.com/pallets/flask
+```
+
+## Try the search
+
+This needs a free [Gemini API key](https://aistudio.google.com/apikey). Copy `backend/.env.example`
+to `backend/.env` and add the key there. After saving a repo as above, turn its chunks into vectors:
+
+```bash
+.venv/bin/python -m scripts.embed_repo pallets/flask
+```
+
+Every chunk uses one request of Gemini's free quota, so large repos take several minutes. You can stop
+and go on later. Then search:
+
+```bash
+.venv/bin/python -m scripts.search_repo pallets/flask "how are templates rendered?"
 ```
 
 ## Tests
