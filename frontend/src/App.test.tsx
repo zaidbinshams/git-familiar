@@ -1,34 +1,218 @@
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, test, vi } from 'vitest'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
+import type { RepoStatus } from './types'
 
-/** Replace the backend with a fake one. */
-function fakeServer(answer: () => Promise<Response>) {
-  vi.stubGlobal('fetch', vi.fn(answer))
-}
+type Answer = Partial<RepoStatus> | { http: number; code: string } | Error
+
+/** What the fake server answers, in order. The last answer is repeated. */
+let answers: Answer[]
+let posted: string[]
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  answers = []
+  posted = []
+  vi.stubGlobal('fetch', vi.fn(fakeServer))
+  window.history.replaceState(null, '', '/')
+})
 
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  vi.useRealTimers()
 })
 
-test('says when the server is running', async () => {
-  fakeServer(async () => Response.json({ status: 'ok' }))
-  render(<App />)
+async function fakeServer(url: string, init?: RequestInit): Promise<Response> {
+  if (url.endsWith('/api/health')) return Response.json({ status: 'ok' })
+  if (init?.method === 'POST') posted.push(JSON.parse(String(init.body)).url)
+  const answer = answers.length > 1 ? answers.shift()! : answers[0]
+  if (answer instanceof Error) throw answer
+  if ('http' in answer) {
+    return Response.json({ code: answer.code, message: 'Details.' }, { status: answer.http })
+  }
+  return Response.json({
+    owner: 'octocat',
+    name: 'hello',
+    state: 'ready',
+    repos_ahead: 0,
+    chunks_done: 0,
+    chunks_total: 0,
+    error: null,
+    details: null,
+    ...answer,
+  })
+}
 
-  await screen.findByText('The server is running.')
+const READY: Answer = {
+  state: 'ready',
+  chunks_done: 40,
+  chunks_total: 40,
+  details: {
+    commit: 'abcdef1234567890',
+    downloaded_at: '2026-12-25T10:00:00Z',
+    file_count: 12,
+    skipped: { lockfile: 1, 'not text': 3 },
+  },
+}
+const NOT_INDEXED: Answer = { http: 404, code: 'repo_not_indexed' }
+const OFFLINE = new TypeError('Failed to fetch')
+
+async function open(path: string) {
+  window.history.replaceState(null, '', path)
+  render(<App />)
+  await wait(0)
+}
+
+/** Let time pass, and everything that happens in it. */
+function wait(ms: number) {
+  return act(() => vi.advanceTimersByTimeAsync(ms))
+}
+
+async function submit(url: string) {
+  fireEvent.change(screen.getByLabelText('GitHub repo'), { target: { value: url } })
+  fireEvent.click(screen.getByRole('button', { name: 'Read this repo' }))
+  await wait(0)
+}
+
+const progress = () => screen.getByRole('progressbar').getAttribute('aria-valuenow')
+
+test('a pasted link leads to the page of the repo', async () => {
+  answers = [{ state: 'downloading' }]
+  await open('/')
+
+  await submit('https://github.com/octocat/hello')
+
+  expect(posted).toEqual(['https://github.com/octocat/hello'])
+  expect(window.location.pathname).toBe('/octocat/hello')
+  screen.getByRole('heading', { name: 'Downloading from GitHub' })
 })
 
-test('says when the server cannot be reached', async () => {
-  fakeServer(() => Promise.reject(new TypeError('Failed to fetch')))
-  render(<App />)
+test('a wrong link is explained at the field, which gets the focus', async () => {
+  answers = [{ http: 400, code: 'invalid_repo_url' }]
+  await open('/')
 
-  await screen.findByText("Can't reach the server.")
+  await submit('hello')
+
+  screen.getByText('Details.')
+  const input = screen.getByLabelText('GitHub repo')
+  expect(document.activeElement).toBe(input)
+  expect(input.getAttribute('aria-invalid')).toBe('true')
+  expect(window.location.pathname).toBe('/')
 })
 
-test('does not mistake a web page for the API', async () => {
-  fakeServer(async () => new Response('<!doctype html>'))
-  render(<App />)
+test('explains why the first request can take long', async () => {
+  await open('/')
+  vi.stubGlobal('fetch', () => new Promise(() => {}))
 
-  await screen.findByText("Can't reach the server.")
+  await submit('octocat/hello')
+  await wait(5000)
+
+  screen.getByText(/server is waking up/)
+})
+
+test('shows the progress until the repo is ready', async () => {
+  answers = [
+    { state: 'queued', repos_ahead: 2 },
+    { state: 'embedding', chunks_done: 0, chunks_total: 40 },
+    { state: 'embedding', chunks_done: 10, chunks_total: 40 },
+    { state: 'embedding', chunks_done: 20, chunks_total: 40 },
+    READY,
+  ]
+  await open('/octocat/hello')
+  screen.getByText('2 repos are ahead of this one.')
+
+  await wait(2000)
+  expect(progress()).toBe('0')
+  await wait(2000)
+  expect(progress()).toBe('25')
+  screen.getByText('10 of 40 parts read.') // The first batch says nothing about the speed
+  await wait(2000)
+  screen.getByText('20 of 40 parts read. Less than a minute left.')
+  await wait(2000)
+  screen.getByRole('heading', { name: 'Ready' })
+  screen.getByText('3 files: not text')
+
+  const requests = vi.mocked(fetch).mock.calls.length
+  await wait(60_000)
+  expect(fetch).toHaveBeenCalledTimes(requests) // Nothing left to ask for
+})
+
+test('a repo is only read when someone asks for it', async () => {
+  answers = [NOT_INDEXED, { state: 'downloading' }]
+  await open('/octocat/hello')
+  expect(posted).toEqual([])
+
+  fireEvent.click(screen.getByRole('button', { name: 'Read this repo' }))
+  await wait(0)
+
+  expect(posted).toEqual(['octocat/hello'])
+  screen.getByRole('heading', { name: 'Downloading from GitHub' })
+})
+
+test('an interrupted repo can be carried on', async () => {
+  answers = [
+    { state: 'interrupted', chunks_done: 20, chunks_total: 40 },
+    { state: 'embedding', chunks_done: 20, chunks_total: 40 },
+  ]
+  await open('/octocat/hello')
+  screen.getByText('20 of 40 parts are done and saved.')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Carry on' }))
+  await wait(0)
+
+  expect(progress()).toBe('50')
+})
+
+test.each([
+  ['after some parts were saved', { state: 'interrupted' } as Answer],
+  ['before anything was saved', NOT_INDEXED],
+])('goes on by itself when the server restarts %s', async (_, afterRestart) => {
+  answers = [
+    { state: 'embedding', chunks_done: 20, chunks_total: 40 },
+    OFFLINE,
+    afterRestart,
+    READY,
+  ]
+  await open('/octocat/hello')
+
+  await wait(2000)
+  screen.getByText(/connection was lost/)
+  expect(progress()).toBe('50') // Still there
+
+  await wait(4000)
+  expect(posted).toEqual(['octocat/hello'])
+  screen.getByRole('heading', { name: 'Ready' })
+})
+
+test('a problem that may pass can be tried again', async () => {
+  answers = [
+    { state: 'failed', error: { code: 'ai_busy', message: 'Try later.' } },
+    { state: 'embedding', chunks_done: 1, chunks_total: 4 },
+  ]
+  await open('/octocat/hello')
+  screen.getByRole('heading', { name: 'The AI is busy' })
+
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  await wait(0)
+
+  expect(progress()).toBe('25')
+})
+
+test('a problem that stays offers another repo instead', async () => {
+  answers = [{ state: 'failed', error: { code: 'repo_too_large', message: 'Over 1 MB.' } }]
+  await open('/octocat/hello')
+
+  screen.getByText('Over 1 MB.')
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
+  fireEvent.click(screen.getByRole('link', { name: 'Choose another repo' }))
+  screen.getByLabelText('GitHub repo')
+})
+
+test('the address follows a renamed repo', async () => {
+  answers = [{ ...READY, owner: 'new', name: 'name' }]
+  await open('/old/name')
+
+  expect(window.location.pathname).toBe('/new/name')
+  screen.getByRole('heading', { name: 'new/name' })
 })

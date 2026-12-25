@@ -100,3 +100,22 @@ def test_only_the_newest_finished_jobs_are_remembered(monkeypatch):
         assert jobs.find(B) and jobs.find(C)
 
     asyncio.run(scenario())
+
+
+def test_a_renamed_repo_is_found_by_both_names():
+    async def scenario():
+        work = ManualWork()
+
+        async def renamed_to_b(repo, report):
+            await work(B, report)
+
+        jobs = IndexingJobs(renamed_to_b)
+        job = jobs.start(A)
+        await let_others_run()
+
+        assert job.repo == B
+        assert jobs.find(A) is jobs.find(B) is job
+        assert jobs.start(B) is job  # Not started a second time
+        await jobs.stop()
+
+    asyncio.run(scenario())

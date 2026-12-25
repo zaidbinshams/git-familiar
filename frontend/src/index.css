@@ -1,12 +1,326 @@
-/* Only the basics. The real design comes with the repo page. */
 :root {
   color-scheme: light dark;
-  font-family: system-ui, sans-serif;
+
+  /* light-dark(light value, dark value) follows the visitor's system theme. */
+  --page: light-dark(#f3f5ef, #141712);
+  --surface: light-dark(#ffffff, #1e221b);
+  --text: light-dark(#1b1f1a, #ecefe6);
+  --muted: light-dark(#5a6257, #a3ab9b);
+  --line: light-dark(#cfd4c8, #3a4035);
+  --danger: light-dark(#b3261e, #ff8a7a);
+  --cat: light-dark(#1b1f1a, #596250);
+
+  /* The cat's eyes. Marks what matters: the main action, and later the cited lines. */
+  --amber: #ffc83d;
+  --on-amber: #1b1f1a;
+
+  --mono: 'Commit Mono', ui-monospace, Menlo, Consolas, monospace;
+  --radius: 8px;
+
+  font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   line-height: 1.5;
+  color: var(--text);
+  background: var(--page);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+header,
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.25rem;
+}
+
+header a {
+  font-weight: 700;
+  text-decoration: none;
 }
 
 main {
-  max-width: 40rem;
-  margin: 4rem auto;
-  padding: 0 1rem;
+  padding-top: clamp(1.5rem, 7vh, 4rem);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 8vw, 3.75rem);
+  font-weight: 750;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid light-dark(#8a6100, var(--amber));
+  outline-offset: 2px;
+}
+
+button {
+  padding: 0.75rem 1.125rem;
+  border: 0;
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 650;
+  color: var(--on-amber);
+  background: var(--amber);
+  cursor: pointer;
+}
+
+button:hover {
+  background: color-mix(in oklab, var(--amber), var(--on-amber) 10%);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.code {
+  font-family: var(--mono);
+  font-size: 0.9375em;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.problem {
+  color: var(--danger);
+}
+
+/* --- The cat --- */
+
+.cat {
+  display: block;
+  width: 4rem;
+  overflow: visible; /* The tail hangs down */
+  fill: var(--cat);
+}
+
+.cat-tail,
+.cat-lids,
+.cat-pupils {
+  fill: none;
+  stroke: var(--cat);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.cat-lids {
+  stroke: var(--amber);
+  stroke-width: 2;
+}
+
+.cat-eyes {
+  fill: var(--amber);
+}
+
+.cat-pupils {
+  stroke: #1b1f1a;
+  stroke-width: 2;
+}
+
+/* --- Home --- */
+
+.lead {
+  max-width: 34rem;
+  margin-top: 1.25rem;
+  font-size: 1.1875rem;
+}
+
+form {
+  position: relative;
+  margin-top: clamp(4.5rem, 12vh, 6.5rem);
+}
+
+/* Sits on the right end of the input. */
+form .cat {
+  position: absolute;
+  z-index: 1;
+  right: 13rem;
+  top: calc(2rem - 3.75rem);
+  pointer-events: none;
+}
+
+label {
+  display: block;
+  height: 2rem;
+  font-weight: 650;
+}
+
+.field {
+  display: flex;
+  gap: 0.625rem;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: inherit;
+  background: var(--surface);
+}
+
+input::placeholder {
+  color: var(--muted);
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+#url-note {
+  margin-top: 0.625rem;
+}
+
+/* --- Repo --- */
+
+.repo-name {
+  margin-bottom: 2.5rem;
+  font-size: clamp(1.75rem, 6vw, 2.75rem);
+  overflow-wrap: anywhere;
+}
+
+.repo-name a {
+  text-decoration: none;
+}
+
+.repo-name a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.repo-name span {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+section > * + * {
+  margin-top: 0.5rem;
+}
+
+.panel {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  margin-top: 1.25rem;
+}
+
+/* The cat walks along the bar. The space at both ends is half a cat. */
+.track-with-cat {
+  margin-bottom: 2rem;
+  padding: 0 2rem;
+}
+
+.walker {
+  position: relative;
+  width: 0;
+  transition: left 1.8s linear;
+}
+
+.walker .cat {
+  margin-left: -2rem;
+}
+
+.track {
+  height: 0.75rem;
+  margin: 0 -2rem;
+  border-radius: 1rem;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.track-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--amber);
+  transition: width 1.8s linear;
+}
+
+.summary-title {
+  display: flex;
+  gap: 1rem;
+  align-items: end;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.summary-title .cat {
+  flex: none;
+  margin-bottom: -1.5rem; /* Sits on the line */
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 1rem;
+  margin: 2rem 0 0;
+}
+
+dt {
+  font-weight: 650;
+}
+
+dd,
+dl ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 34rem) {
+  .field {
+    flex-direction: column;
+  }
+
+  form .cat {
+    right: 1.25rem;
+  }
+
+  dl {
+    grid-template-columns: 1fr;
+    gap: 0.125rem;
+  }
+
+  dd + dt {
+    margin-top: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .walker,
+  .track-fill {
+    transition: none;
+  }
 }

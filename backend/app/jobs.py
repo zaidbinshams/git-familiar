@@ -66,7 +66,11 @@ class IndexingJobs:
         return job
 
     def find(self, repo: RepoName) -> Job | None:
-        return self._jobs.get(_key(repo))
+        """Find a job by the name the visitor used, or by the repo's new name."""
+        for name, job in reversed(self._jobs.items()):
+            if _key(repo) in (name, _key(job.repo)):
+                return job
+        return None
 
     def count_ahead(self, job: Job) -> int:
         """How many repos are indexed before this one gets its turn."""

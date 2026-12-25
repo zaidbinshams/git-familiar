@@ -3,9 +3,8 @@
 Paste a public GitHub repo and get to know its code: an onboarding map, plus a chat whose answers
 point to the exact files and lines.
 
-> **In progress.** So far, the API can index a public repo and answer questions about it, with the
-> file and lines behind every claim.
-> The website only shows whether the server is running.
+> **In progress.** So far, you can paste a repo on the website and watch it being read. The API answers
+> questions about it, with the file and lines behind every claim. The chat page comes next.
 
 ## Run it locally
 
@@ -28,7 +27,8 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5173 and paste a repo. Its page has the same address as on GitHub, such as
+http://localhost:5173/pallets/flask.
 
 ## How it's organized
 
@@ -54,9 +54,8 @@ This shows the chunks that will be searched and cited. Add a path to print the c
 ## Index a repo
 
 This needs a free [Gemini API key](https://aistudio.google.com/apikey). Copy `backend/.env.example`
-to `backend/.env` and add the key there. Start the backend, open http://localhost:8000/docs and try
-`POST /api/repos` with a link such as `https://github.com/pallets/click`. It answers at once, and
-`GET /api/repos/{owner}/{name}` shows the progress.
+to `backend/.env`, add the key there and restart the backend. Then paste a repo on the website, or use
+the API directly at http://localhost:8000/docs.
 
 Or index it from the terminal, from `backend/`:
 
