@@ -23,10 +23,16 @@ class RepoNotReady(Exception):
         super().__init__("This repo is still being indexed. Try again in a few minutes.")
 
 
+class FileNotRead(Exception):
+    def __init__(self):
+        super().__init__("This file is not among the files that were read.")
+
+
 # Error class -> HTTP status and the code the website can check. A class that is not
 # listed uses the entry of its parent class.
 KNOWN_ERRORS: dict[type[Exception], tuple[int, str]] = {
     RepoNotIndexed: (404, "repo_not_indexed"),
+    FileNotRead: (404, "file_not_read"),
     RepoNotReady: (409, "repo_not_ready"),
     ingest.InvalidRepoUrl: (400, "invalid_repo_url"),
     ingest.RepoNotFound: (404, "repo_not_found"),

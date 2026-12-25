@@ -31,14 +31,14 @@ body {
   margin: 0;
 }
 
-header,
+body > div > header,
 main {
   max-width: 44rem;
   margin: 0 auto;
   padding: 1.25rem;
 }
 
-header a {
+body > div > header a {
   font-weight: 700;
   text-decoration: none;
 }
@@ -149,13 +149,13 @@ button:disabled {
   font-size: 1.1875rem;
 }
 
-form {
+.home form {
   position: relative;
   margin-top: clamp(4.5rem, 12vh, 6.5rem);
 }
 
 /* Sits on the right end of the input. */
-form .cat {
+.home form .cat {
   position: absolute;
   z-index: 1;
   right: 13rem;
@@ -165,7 +165,7 @@ form .cat {
 
 label {
   display: block;
-  height: 2rem;
+  min-height: 2rem;
   font-weight: 650;
 }
 
@@ -177,6 +177,10 @@ label {
 input {
   flex: 1;
   min-width: 0;
+}
+
+input,
+textarea {
   padding: 0.75rem 0.875rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -184,7 +188,8 @@ input {
   background: var(--surface);
 }
 
-input::placeholder {
+input::placeholder,
+textarea::placeholder {
   color: var(--muted);
 }
 
@@ -268,24 +273,11 @@ section > * + * {
   transition: width 1.8s linear;
 }
 
-.summary-title {
-  display: flex;
-  gap: 1rem;
-  align-items: end;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.summary-title .cat {
-  flex: none;
-  margin-bottom: -1.5rem; /* Sits on the line */
-}
-
 dl {
   display: grid;
   grid-template-columns: 7rem 1fr;
   gap: 1rem;
-  margin: 2rem 0 0;
+  margin: 1rem 0 0;
 }
 
 dt {
@@ -299,12 +291,232 @@ dl ul {
   list-style: none;
 }
 
+/* --- Chat and code --- */
+
+.workspace {
+  display: grid;
+  gap: 3rem;
+}
+
+.chat {
+  min-width: 0;
+}
+
+article {
+  margin-bottom: 2.5rem;
+  scroll-margin-top: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+article h2 {
+  margin-bottom: 1rem;
+}
+
+.claim + .claim {
+  margin-top: 1.25rem;
+}
+
+article code {
+  padding: 0.0625em 0.3em;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 0.9em;
+  background: color-mix(in oklab, var(--line), transparent 45%);
+}
+
+.citations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.5rem;
+}
+
+.citation {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  text-align: left;
+  color: inherit;
+  background: var(--surface);
+}
+
+.citation:hover {
+  border-color: var(--text);
+  background: var(--surface);
+}
+
+.citation[aria-pressed='true'] {
+  border-color: var(--amber);
+  color: var(--on-amber);
+  background: var(--amber);
+}
+
+.problem + button {
+  margin-top: 0.75rem;
+}
+
+.searching {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+  resize: vertical;
+}
+
+.ask-row {
+  display: flex;
+  gap: 1rem;
+  align-items: start;
+  justify-content: space-between;
+  margin-top: 0.625rem;
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.examples button,
+.quiet {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  font-weight: 500;
+  color: inherit;
+  background: none;
+}
+
+.examples button:hover,
+.quiet:hover {
+  border-color: var(--text);
+  background: none;
+}
+
+.code-panel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.code-panel:focus {
+  outline: none;
+}
+
+.code-panel > * {
+  margin: 0;
+  padding: 1rem;
+}
+
+.code-panel header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  align-items: start;
+  border-bottom: 1px solid var(--line);
+}
+
+.code-panel h2 {
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.code-panel .quiet {
+  grid-row: span 2;
+}
+
+.lines {
+  position: relative; /* The scroll position is measured from here */
+  flex: 1;
+  padding: 0.75rem 0;
+  overflow-y: auto;
+  counter-reset: line;
+  list-style: none;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  tab-size: 4;
+}
+
+.lines li {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-right: 1rem;
+}
+
+.lines li::before {
+  counter-increment: line;
+  content: counter(line);
+  padding-right: 0.75rem;
+  text-align: right;
+  color: var(--muted);
+}
+
+.lines span {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lines .cited {
+  background: light-dark(#ffefbf, #40350f);
+}
+
+.lines .cited::before {
+  color: var(--on-amber);
+  background: var(--amber);
+}
+
+/* Enough room for both next to each other. */
+@media (min-width: 62rem) {
+  body:has(.workspace) > div > header,
+  main:has(.workspace) {
+    max-width: 88rem;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .code-panel {
+    position: sticky;
+    top: 1.25rem;
+    max-height: calc(100vh - 2.5rem);
+    border-radius: var(--radius);
+  }
+}
+
+/* Otherwise the code covers the page until it is closed. */
+@media (max-width: 61.99rem) {
+  .code-panel {
+    position: fixed;
+    z-index: 2;
+    inset: 0;
+    border: 0;
+  }
+
+  body:has(.code-panel) {
+    overflow: hidden;
+  }
+}
+
 @media (max-width: 34rem) {
   .field {
     flex-direction: column;
   }
 
-  form .cat {
+  .home form .cat {
     right: 1.25rem;
   }
 

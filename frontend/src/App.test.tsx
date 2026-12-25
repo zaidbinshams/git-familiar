@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
+import { READY } from './test-data'
 import type { RepoStatus } from './types'
 
 type Answer = Partial<RepoStatus> | { http: number; code: string } | Error
@@ -31,30 +32,9 @@ async function fakeServer(url: string, init?: RequestInit): Promise<Response> {
   if ('http' in answer) {
     return Response.json({ code: answer.code, message: 'Details.' }, { status: answer.http })
   }
-  return Response.json({
-    owner: 'octocat',
-    name: 'hello',
-    state: 'ready',
-    repos_ahead: 0,
-    chunks_done: 0,
-    chunks_total: 0,
-    error: null,
-    details: null,
-    ...answer,
-  })
+  return Response.json({ ...READY, details: null, chunks_done: 0, chunks_total: 0, ...answer })
 }
 
-const READY: Answer = {
-  state: 'ready',
-  chunks_done: 40,
-  chunks_total: 40,
-  details: {
-    commit: 'abcdef1234567890',
-    downloaded_at: '2026-12-25T10:00:00Z',
-    file_count: 12,
-    skipped: { lockfile: 1, 'not text': 3 },
-  },
-}
 const NOT_INDEXED: Answer = { http: 404, code: 'repo_not_indexed' }
 const OFFLINE = new TypeError('Failed to fetch')
 
@@ -130,7 +110,7 @@ test('shows the progress until the repo is ready', async () => {
   await wait(2000)
   screen.getByText('20 of 40 parts read. Less than a minute left.')
   await wait(2000)
-  screen.getByRole('heading', { name: 'Ready' })
+  screen.getByRole('heading', { name: 'What was read' })
   screen.getByText('3 files: not text')
 
   const requests = vi.mocked(fetch).mock.calls.length
@@ -182,7 +162,7 @@ test.each([
 
   await wait(4000)
   expect(posted).toEqual(['octocat/hello'])
-  screen.getByRole('heading', { name: 'Ready' })
+  screen.getByRole('heading', { name: 'What was read' })
 })
 
 test('a problem that may pass can be tried again', async () => {

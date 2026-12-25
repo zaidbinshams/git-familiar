@@ -1,5 +1,4 @@
 import type { RepoStatus } from '../types'
-import Cat from './Cat'
 
 /** What was read, and what was left out. */
 export default function RepoSummary({ status }: { status: RepoStatus }) {
@@ -9,15 +8,7 @@ export default function RepoSummary({ status }: { status: RepoStatus }) {
 
   return (
     <section className="summary">
-      <div className="summary-title">
-        <Cat />
-        <div>
-          <div role="status">
-            <h2>Ready</h2>
-          </div>
-          <p>The chat is coming next. For now, this is what was read.</p>
-        </div>
-      </div>
+      <h2>What was read</h2>
       <dl>
         <dt>Files read</dt>
         <dd>

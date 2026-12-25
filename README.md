@@ -3,8 +3,8 @@
 Paste a public GitHub repo and get to know its code: an onboarding map, plus a chat whose answers
 point to the exact files and lines.
 
-> **In progress.** So far, you can paste a repo on the website and watch it being read. The API answers
-> questions about it, with the file and lines behind every claim. The chat page comes next.
+> **In progress.** You can paste a repo, watch it being read and ask questions about it. Every claim in an
+> answer links to the exact lines behind it. Still to come: a live demo and the onboarding map.
 
 ## Run it locally
 
@@ -69,7 +69,8 @@ interrupted, start the same repo again and it goes on where it stopped. The resu
 
 ## Ask a question
 
-With `POST /api/repos/{owner}/{name}/questions` on the same docs page, or from the terminal:
+On the repo's page on the website. Click a citation to see the lines in their file. You can also ask from
+the terminal:
 
 ```bash
 .venv/bin/python -m scripts.ask_repo pallets/click "how are options parsed?"

@@ -1,6 +1,6 @@
 // All calls to the backend live in this file.
 
-import type { RepoStatus } from './types'
+import type { Answer, RepoFile, RepoStatus } from './types'
 
 // Once deployed, /api on our own address is passed on to the backend.
 const DEFAULT_URL = import.meta.env.DEV ? 'http://localhost:8000' : ''
@@ -31,8 +31,35 @@ export function getRepoStatus(
   name: string,
   signal?: AbortSignal,
 ): Promise<RepoStatus> {
-  const path = `/api/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`
-  return callApi(path, { signal })
+  return callApi(repoPath(owner, name), { signal })
+}
+
+export function askQuestion(
+  owner: string,
+  name: string,
+  question: string,
+  signal?: AbortSignal,
+): Promise<Answer> {
+  return callApi(`${repoPath(owner, name)}/questions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question }),
+    signal,
+  })
+}
+
+export function getFile(
+  owner: string,
+  name: string,
+  path: string,
+  signal?: AbortSignal,
+): Promise<RepoFile> {
+  const query = new URLSearchParams({ path })
+  return callApi(`${repoPath(owner, name)}/file?${query}`, { signal })
+}
+
+function repoPath(owner: string, name: string): string {
+  return `/api/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`
 }
 
 /** Free hosting puts an idle server to sleep. Call this early to wake it up. */

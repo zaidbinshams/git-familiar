@@ -1,0 +1,172 @@
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import Workspace from './components/Workspace'
+import { ANSWER, READY } from './test-data'
+import type { Answer } from './types'
+
+const FILES: Record<string, string> = {
+  'src/app/login.py': 'import x\ndef sign_in():\n    check()\n\n',
+  'tests/test_login.py': 'def test(): ...\n',
+}
+
+/** What the fake server does with a question. */
+let answer: () => Promise<Response>
+let questions: string[]
+let filesOpened: string[]
+
+beforeEach(() => {
+  questions = []
+  filesOpened = []
+  answer = async () => Response.json(ANSWER)
+  vi.stubGlobal('fetch', vi.fn(fakeServer))
+  Element.prototype.scrollIntoView = vi.fn() // Missing in the test browser
+})
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+async function fakeServer(address: string, init?: RequestInit): Promise<Response> {
+  const url = new URL(address)
+  if (url.pathname === '/api/repos/octocat/hello/questions') {
+    questions.push(JSON.parse(String(init?.body)).question)
+    return answer()
+  }
+  const path = url.searchParams.get('path')!
+  filesOpened.push(path)
+  if (path in FILES) return Response.json({ path, language: 'Python', text: FILES[path] })
+  return Response.json({ code: 'file_not_read', message: 'Not among the files.' }, { status: 404 })
+}
+
+function ask(question: string) {
+  const field = screen.getByRole('textbox')
+  fireEvent.change(field, { target: { value: question } })
+  fireEvent.keyDown(field, { key: 'Enter' })
+}
+
+test('answers a question, claim by claim', async () => {
+  render(<Workspace status={READY} />)
+
+  ask('  Where is login? ')
+
+  screen.getByText('Looking through the code…')
+  expect((await screen.findByText('sign_in')).tagName).toBe('CODE')
+  screen.getByRole('heading', { name: 'Where is login?' })
+  screen.getByRole('button', { name: 'app/login.py:2–3' })
+  screen.getByRole('button', { name: 'tests/test_login.py:1' })
+  expect(questions).toEqual(['Where is login?'])
+  expect(screen.queryByText('Looking through the code…')).toBeNull()
+})
+
+test('an example can be asked with one click', async () => {
+  render(<Workspace status={READY} />)
+
+  fireEvent.click(screen.getByRole('button', { name: 'How is data saved?' }))
+
+  await screen.findByText('sign_in')
+  expect(questions).toEqual(['How is data saved?'])
+  expect(screen.queryByRole('button', { name: 'What does this project do?' })).toBeNull()
+})
+
+test('a citation opens the file with exactly the cited lines highlighted', async () => {
+  render(<Workspace status={READY} />)
+  ask('Where is login?')
+  const citation = await screen.findByRole('button', { name: 'app/login.py:2–3' })
+
+  fireEvent.click(citation)
+
+  const panel = screen.getByLabelText('Lines 2–3 of src/app/login.py')
+  const lines = await within(panel).findAllByRole('listitem')
+  expect(lines).toHaveLength(4)
+  expect(lines.filter((line) => line.className === 'cited').map((line) => line.textContent)).toEqual(
+    ['def sign_in():', '    check()'],
+  )
+  expect(citation.getAttribute('aria-pressed')).toBe('true')
+  expect(within(panel).getByRole('link').getAttribute('href')).toContain(
+    '/octocat/hello/blob/abcdef1234567890/src/app/login.py',
+  )
+})
+
+test('another citation replaces the file, and closing leads back', async () => {
+  render(<Workspace status={READY} />)
+  ask('Where is login?')
+  fireEvent.click(await screen.findByRole('button', { name: 'app/login.py:2–3' }))
+  await screen.findByText('def sign_in():')
+
+  const second = screen.getByRole('button', { name: 'tests/test_login.py:1' })
+  second.focus()
+  fireEvent.click(second)
+  await screen.findByText('def test(): ...')
+  screen.getByLabelText('Line 1 of tests/test_login.py')
+  expect(screen.queryByText('def sign_in():')).toBeNull()
+  expect(filesOpened).toEqual(['src/app/login.py', 'tests/test_login.py'])
+
+  fireEvent.keyDown(screen.getByText('def test(): ...'), { key: 'Escape' })
+  screen.getByRole('heading', { name: 'What was read' })
+  expect(document.activeElement).toBe(second)
+})
+
+test.each([
+  ['not_found', "I couldn't find this in the code."],
+  ['not_verified', /couldn't back it up/],
+] as const)('says so when the status is %s', async (status, text) => {
+  answer = async () => Response.json({ ...ANSWER, status, claims: [] } satisfies Answer)
+  render(<Workspace status={READY} />)
+
+  ask('Where are the payments?')
+
+  await screen.findByText(text)
+  screen.getByRole('button', { name: 'README.md:1–9' })
+  expect(screen.queryByRole('button', { name: 'setup.py:1–5' })).toBeNull() // Only the first 3
+})
+
+test('a failed question can be tried again', async () => {
+  answer = async () =>
+    Response.json({ code: 'ai_busy', message: 'The AI is busy.' }, { status: 503 })
+  render(<Workspace status={READY} />)
+  ask('Where is login?')
+  await screen.findByText('The AI is busy.')
+
+  answer = async () => Response.json(ANSWER)
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+
+  await screen.findByText('sign_in')
+  expect(questions).toEqual(['Where is login?', 'Where is login?'])
+  expect(screen.getAllByRole('heading', { name: 'Where is login?' })).toHaveLength(1)
+})
+
+test('only one question at a time', async () => {
+  answer = () => new Promise(() => {})
+  render(<Workspace status={READY} />)
+
+  ask('First question')
+  ask('Second question')
+
+  expect(questions).toEqual(['First question'])
+  expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('Second question') // Kept
+})
+
+test('Shift+Enter starts a new line, and tiny questions are not sent', () => {
+  render(<Workspace status={READY} />)
+  const field = screen.getByRole('textbox')
+
+  fireEvent.change(field, { target: { value: 'Where is login?' } })
+  fireEvent.keyDown(field, { key: 'Enter', shiftKey: true })
+  ask('a')
+
+  expect(questions).toEqual([])
+})
+
+test('code from a repo is shown as text, never run', async () => {
+  FILES['src/app/login.py'] = '<img src=x onerror="alert(1)">\nb\nc\n'
+  const text = 'It shows `<b>x</b>` and <script>alert(1)</script>.'
+  answer = async () => Response.json({ ...ANSWER, claims: [{ ...ANSWER.claims[0], text }] })
+  const { container } = render(<Workspace status={READY} />)
+
+  ask('Where is login?')
+  fireEvent.click(await screen.findByRole('button', { name: 'app/login.py:2–3' }))
+  await screen.findByText('<img src=x onerror="alert(1)">')
+
+  expect(container.querySelector('img, script, b')).toBeNull()
+})

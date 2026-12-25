@@ -32,6 +32,12 @@ class QuestionRequest(BaseModel):
     )
 
 
+class FileResponse(BaseModel):
+    path: str
+    language: str
+    text: str = Field(description='Lines end with "\\n", and count from 1')
+
+
 class SavedRepoDetails(BaseModel):
     commit: str
     downloaded_at: datetime

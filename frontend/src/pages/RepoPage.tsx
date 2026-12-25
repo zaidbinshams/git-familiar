@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import ErrorPanel from '../components/ErrorPanel'
 import IndexingProgress from '../components/IndexingProgress'
-import RepoSummary from '../components/RepoSummary'
+import Workspace from '../components/Workspace'
 import { isWorking, useRepoStatus } from '../useRepoStatus'
 
 export default function RepoPage() {
@@ -73,6 +73,6 @@ export default function RepoPage() {
         </section>
       )
     }
-    return <RepoSummary status={status} />
+    return <Workspace status={status} />
   }
 }
