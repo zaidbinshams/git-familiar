@@ -51,10 +51,11 @@ class GeminiEmbedder:
         sleep=asyncio.sleep,
         clock=time.monotonic,
     ):
-        """Tests pass their own `client`, `sleep` and `clock`."""
-        if not api_key and client is None:
-            raise ProviderError("The AI service is not set up: GEMINI_API_KEY is missing.")
-        self._client = client or _create_client(api_key)
+        """Tests pass their own `client`, `sleep` and `clock`.
+
+        Without a key, this works until something has to be embedded.
+        """
+        self._client = client or (_create_client(api_key) if api_key else None)
         self._rate = rate
         self._sleep = sleep
         self._clock = clock
@@ -82,6 +83,8 @@ class GeminiEmbedder:
 
     async def _embed(self, texts: list[str], max_wait: float) -> tuple[np.ndarray, int]:
         """Return the vectors and how many tokens they cost."""
+        if self._client is None:
+            raise ProviderError("The AI service is not set up: GEMINI_API_KEY is missing.")
         waited = 0.0
         while True:
             try:

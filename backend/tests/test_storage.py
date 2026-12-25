@@ -1,8 +1,10 @@
+import socket
 import sqlite3
 
 import pytest
 from pydantic import SecretStr
 
+from app import storage as app_storage
 from app.config import Settings
 from app.storage import open_storage
 from core import storage as storage_module
@@ -159,3 +161,17 @@ def test_the_settings_choose_the_local_file(tmp_path):
     open_storage(settings).find_repo(REPO)
 
     assert (tmp_path / "mine.db").exists()
+
+
+def test_a_silent_turso_server_does_not_block_forever(monkeypatch):
+    before = socket.getdefaulttimeout()
+    monkeypatch.setattr(app_storage, "TURSO_TIMEOUT_SECONDS", 0.2)
+    try:
+        # Accepts connections, but never answers.
+        with socket.create_server(("127.0.0.1", 0)) as server:
+            url = f"http://127.0.0.1:{server.getsockname()[1]}"
+            storage = open_storage(Settings(turso_database_url=url))
+            with pytest.raises(StorageError):
+                storage.find_repo(REPO)
+    finally:
+        socket.setdefaulttimeout(before)

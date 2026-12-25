@@ -3,8 +3,8 @@
 Paste a public GitHub repo and get to know its code: an onboarding map, plus a chat whose answers
 point to the exact files and lines.
 
-> **In progress.** So far, the backend can download a public repo, pick the files worth reading,
-> split them into chunks with exact line numbers, save them and search them by meaning.
+> **In progress.** So far, the API can index a public repo in the background and report its progress.
+> Searching works from the terminal.
 > The website only shows whether the server is running.
 
 ## Run it locally
@@ -51,27 +51,27 @@ This shows the chunks that will be searched and cited. Add a path to print the c
 .venv/bin/python -m scripts.show_chunks https://github.com/pallets/flask src/flask/app.py
 ```
 
-This saves a repo with its chunks. It uses `backend/local.db`, or Turso (SQLite in the cloud) if
-that is set in `backend/.env`:
-
-```bash
-.venv/bin/python -m scripts.save_repo https://github.com/pallets/flask
-```
-
-## Try the search
+## Index a repo
 
 This needs a free [Gemini API key](https://aistudio.google.com/apikey). Copy `backend/.env.example`
-to `backend/.env` and add the key there. After saving a repo as above, turn its chunks into vectors:
+to `backend/.env` and add the key there. Start the backend, open http://localhost:8000/docs and try
+`POST /api/repos` with a link such as `https://github.com/pallets/click`. It answers at once, and
+`GET /api/repos/{owner}/{name}` shows the progress.
+
+Or index it from the terminal, from `backend/`:
 
 ```bash
-.venv/bin/python -m scripts.embed_repo pallets/flask
+.venv/bin/python -m scripts.index_repo pallets/click
 ```
 
-Every chunk uses one request of Gemini's free quota, so large repos take several minutes. You can stop
-and go on later. Then search:
+Every chunk uses one request of Gemini's free quota, so large repos take several minutes. If it is
+interrupted, start the same repo again and it goes on where it stopped. The result is saved in
+`backend/local.db`, or in Turso (SQLite in the cloud) if that is set in `backend/.env`.
+
+Then search it:
 
 ```bash
-.venv/bin/python -m scripts.search_repo pallets/flask "how are templates rendered?"
+.venv/bin/python -m scripts.search_repo pallets/click "how are options parsed?"
 ```
 
 ## Tests

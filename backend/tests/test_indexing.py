@@ -3,73 +3,101 @@ import asyncio
 import numpy as np
 import pytest
 
-from core.chunking import Chunk
-from core.indexing import embed_missing_chunks
-from core.ingest.collector import RepoFiles
+from core import indexing
+from core.indexing import Progress, Step, index_repo
 from core.ingest.github import RepoName
-from core.ingest.selection import SourceFile
 from core.providers.base import ProviderBusy
 from core.storage import Storage
+from tests.fakes import FakeEmbedder, FakeGitHub
 
-REPO = RepoName("a", "b")
+REPO = RepoName("new", "name")
+OLD_NAME = RepoName("old", "name")
 
 
-class FakeEmbedder:
-    """Every vector holds the line number of its chunk."""
-
-    model = "fake"
-    batch_size = 2
-
-    def __init__(self, fail_at_call: int | None = None):
-        self.calls = 0
-        self.fail_at_call = fail_at_call
-
-    async def embed_chunks(self, chunks: list[Chunk]) -> np.ndarray:
-        self.calls += 1
-        if self.calls == self.fail_at_call:
-            raise ProviderBusy("busy")
-        return np.array([[chunk.start_line, 0] for chunk in chunks], dtype="float32")
-
-    async def embed_question(self, question: str) -> np.ndarray:
-        raise NotImplementedError
+@pytest.fixture
+def github(monkeypatch) -> FakeGitHub:
+    github = FakeGitHub()
+    monkeypatch.setattr(indexing, "download_repo", github.download_repo)
+    return github
 
 
 @pytest.fixture
 def storage(tmp_path) -> Storage:
-    storage = Storage.local(tmp_path / "test.db")
-    chunks = [Chunk("a.py", "Python", n, n, f"line {n}") for n in range(1, 6)]
-    files = RepoFiles([SourceFile("a.py", "text", 4)])
-    storage.save_repo(REPO, "abc", files, chunks, "fake")
-    return storage
+    return Storage.local(tmp_path / "test.db")
 
 
-def saved_numbers(storage: Storage) -> list[tuple[int, float]]:
-    """The line number of each chunk, next to the one in its vector."""
-    rows = storage.load_vectors(storage.find_repo(REPO).id)
-    return [
-        (stored.chunk.start_line, np.frombuffer(vector, dtype="float32")[0])
-        for stored, vector in rows
+def run(storage, embedder, repo: RepoName = REPO) -> list[Progress]:
+    """Index the repo and return everything that was reported."""
+    reports: list[Progress] = []
+    asyncio.run(index_repo(repo, storage, embedder, reports.append))
+    return reports
+
+
+def test_reports_each_step_and_makes_the_repo_ready(github, storage):
+    reports = run(storage, FakeEmbedder())
+
+    assert reports == [
+        Progress(Step.DOWNLOADING, REPO),
+        Progress(Step.EMBEDDING, REPO, 0, 5),
+        Progress(Step.EMBEDDING, REPO, 2, 5),
+        Progress(Step.EMBEDDING, REPO, 4, 5),
+        Progress(Step.EMBEDDING, REPO, 5, 5),
     ]
+    saved = storage.find_repo(REPO)
+    assert saved.is_ready
+    assert saved.embedding_model == "fake"
 
 
-def test_every_chunk_gets_its_own_vector(storage):
-    embedder = FakeEmbedder()
+def test_every_chunk_gets_its_own_vector(github, storage):
+    github.files = {"a.py": "\n".join(f"line_{n} = {n}" for n in range(1, 501))}
 
-    asyncio.run(embed_missing_chunks(storage, embedder, storage.find_repo(REPO).id))
+    run(storage, FakeEmbedder())
 
-    assert storage.find_repo(REPO).is_ready
-    assert saved_numbers(storage) == [(n, n) for n in range(1, 6)]
-    assert embedder.calls == 3  # 2 + 2 + 1
+    rows = storage.load_vectors(storage.find_repo(REPO).id)
+    assert len(rows) > 3
+    for stored, vector in rows:
+        assert np.frombuffer(vector, dtype="float32")[0] == stored.chunk.start_line
 
 
-def test_goes_on_where_it_stopped(storage):
-    repo_id = storage.find_repo(REPO).id
+def test_goes_on_where_it_stopped(github, storage):
     with pytest.raises(ProviderBusy):
-        asyncio.run(embed_missing_chunks(storage, FakeEmbedder(fail_at_call=2), repo_id))
+        run(storage, FakeEmbedder(fail_at_call=2))
     assert storage.find_repo(REPO).embedded_count == 2
 
     embedder = FakeEmbedder()
-    asyncio.run(embed_missing_chunks(storage, embedder, repo_id))
+    reports = run(storage, embedder)
 
+    assert github.downloads == 1  # Not downloaded again
     assert embedder.calls == 2  # Only the missing 3 chunks
-    assert saved_numbers(storage) == [(n, n) for n in range(1, 6)]
+    assert reports[0] == Progress(Step.EMBEDDING, REPO, 2, 5)
+    assert storage.find_repo(REPO).is_ready
+
+
+def test_a_finished_repo_costs_nothing(github, storage):
+    run(storage, FakeEmbedder())
+
+    embedder = FakeEmbedder()
+    run(storage, embedder)
+
+    assert (github.downloads, embedder.calls) == (1, 0)
+
+
+def test_an_old_name_does_not_throw_away_finished_work(github, storage):
+    run(storage, FakeEmbedder())
+
+    embedder = FakeEmbedder()
+    reports = run(storage, embedder, OLD_NAME)
+
+    assert embedder.calls == 0
+    assert reports[-1] == Progress(Step.EMBEDDING, REPO, 5, 5)
+
+
+def test_another_embedding_model_starts_over(github, storage):
+    run(storage, FakeEmbedder())
+
+    embedder = FakeEmbedder()
+    embedder.model = "another"
+    run(storage, embedder)
+
+    assert embedder.calls == 3
+    assert storage.find_repo(REPO).embedding_model == "another"

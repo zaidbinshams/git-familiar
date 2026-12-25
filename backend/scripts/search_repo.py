@@ -2,7 +2,7 @@
 
     .venv/bin/python -m scripts.search_repo owner/name "where does login happen?"
 
-The repo needs vectors first, from embed_repo. This costs one Gemini request.
+The repo has to be indexed first, with index_repo. This costs one Gemini request.
 """
 
 import asyncio
@@ -24,7 +24,7 @@ async def main(url: str, question: str) -> None:
     embedder = create_embedder(settings)
     is_usable = saved and saved.is_ready and saved.embedding_model == embedder.model
     if not is_usable:
-        sys.exit("Index this repo first, with scripts.save_repo and scripts.embed_repo.")
+        sys.exit("Index this repo first, with scripts.index_repo.")
 
     index = ChunkIndex(storage.load_vectors(saved.id))
     vector = await embedder.embed_question(question)

@@ -1,0 +1,44 @@
+"""The shape of the API's requests and answers."""
+
+from datetime import datetime
+from enum import StrEnum
+
+from pydantic import BaseModel, Field
+
+
+class ErrorResponse(BaseModel):
+    code: str  # For the website, such as "repo_not_found"
+    message: str  # For the visitor
+
+
+class RepoState(StrEnum):
+    QUEUED = "queued"  # Another repo is being indexed
+    DOWNLOADING = "downloading"
+    EMBEDDING = "embedding"
+    READY = "ready"
+    INTERRUPTED = "interrupted"  # The server restarted. Send the repo again to go on.
+    FAILED = "failed"  # See `error`
+
+
+class IndexRequest(BaseModel):
+    url: str = Field(max_length=500, examples=["https://github.com/pallets/flask"])
+
+
+class SavedRepoDetails(BaseModel):
+    commit: str
+    downloaded_at: datetime
+    file_count: int
+    skipped: dict[str, int] = Field(description="Reason -> number of files")
+
+
+class RepoStatus(BaseModel):
+    owner: str = Field(description="As GitHub spells it, once the repo is downloaded")
+    name: str
+    state: RepoState
+    repos_ahead: int = Field(0, description="How many repos are indexed before this one")
+    chunks_done: int = 0
+    chunks_total: int = 0
+    error: ErrorResponse | None = None
+    details: SavedRepoDetails | None = Field(
+        None, description="Only when the repo is ready or interrupted"
+    )

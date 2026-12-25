@@ -165,5 +165,7 @@ def test_other_problems_are_explained(problem, expected):
 
 
 def test_a_missing_key_is_explained():
+    embedder = GeminiEmbedder("")  # The app must be able to start without a key
+
     with pytest.raises(ProviderError, match="GEMINI_API_KEY"):
-        GeminiEmbedder("")
+        asyncio.run(embedder.embed_question("a"))

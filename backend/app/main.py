@@ -1,5 +1,7 @@
-"""FastAPI entry point: creates the app and defines its routes."""
+"""FastAPI entry point: creates the app and everything it needs."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import FastAPI
@@ -7,11 +9,35 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.config import settings
+from app.errors import add_error_handlers
+from app.jobs import IndexingJobs
+from app.providers import create_embedder
+from app.routers import repos
+from app.storage import open_storage
+from core.indexing import index_repo
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Runs when the server starts, and after the `yield` when it stops."""
+    storage = open_storage(settings)
+    # Shared by everyone, because it keeps track of Gemini's limits.
+    embedder = create_embedder(settings)
+    jobs = IndexingJobs(
+        lambda repo, report: index_repo(repo, storage, embedder, report)
+    )
+    app.state.storage = storage
+    app.state.embedder = embedder
+    app.state.jobs = jobs
+    yield
+    await jobs.stop()
+
 
 app = FastAPI(
     title="Git Familiar API",
     description="Onboarding maps and cited answers for public GitHub repos.",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 # Browsers block calls between different origins unless the API allows them.
@@ -21,6 +47,9 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+
+add_error_handlers(app)
+app.include_router(repos.router)
 
 
 class Health(BaseModel):
