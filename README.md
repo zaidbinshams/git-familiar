@@ -3,8 +3,8 @@
 Paste a public GitHub repo and get to know its code: an onboarding map, plus a chat whose answers
 point to the exact files and lines.
 
-> **In progress.** So far there is only the skeleton: an API with a health check and a page that
-> calls it.
+> **In progress.** So far, the backend can download a public repo and pick the files worth reading.
+> The website only shows whether the server is running.
 
 ## Run it locally
 
@@ -28,6 +28,14 @@ npm run dev
 ```
 
 Open http://localhost:5173.
+
+## Try the download
+
+From `backend/`, this shows which files of a repo are kept and why the others are skipped:
+
+```bash
+.venv/bin/python -m scripts.fetch_repo https://github.com/pallets/flask
+```
 
 ## Tests
 
