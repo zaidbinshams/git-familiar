@@ -72,3 +72,7 @@ def test_long_lines_are_fine_in_prose():
 
 def test_drops_the_invisible_mark_some_editors_add():
     assert read_text("a.py", b"\xef\xbb\xbfprint()") == "print()"
+
+
+def test_windows_line_endings_become_normal_ones():
+    assert read_text("a.py", b"a = 1\r\nb = 2\r\n") == "a = 1\nb = 2\n"

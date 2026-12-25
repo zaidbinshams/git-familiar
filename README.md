@@ -3,7 +3,8 @@
 Paste a public GitHub repo and get to know its code: an onboarding map, plus a chat whose answers
 point to the exact files and lines.
 
-> **In progress.** So far, the backend can download a public repo and pick the files worth reading.
+> **In progress.** So far, the backend can download a public repo, pick the files worth reading and
+> split them into chunks with exact line numbers.
 > The website only shows whether the server is running.
 
 ## Run it locally
@@ -42,6 +43,12 @@ From `backend/`, this shows which files of a repo are kept and why the others ar
 
 ```bash
 .venv/bin/python -m scripts.fetch_repo https://github.com/pallets/flask
+```
+
+This shows the chunks that will be searched and cited. Add a path to print the chunks of one file:
+
+```bash
+.venv/bin/python -m scripts.show_chunks https://github.com/pallets/flask src/flask/app.py
 ```
 
 ## Tests

@@ -35,3 +35,20 @@ class Limits:
     # A larger file is skipped, and the rest of the repo is still used. Files this
     # long are usually generated.
     max_file_bytes: int = 200_000
+
+
+@dataclass(frozen=True)
+class ChunkSize:
+    """How large the pieces are that a file is split into.
+
+    One chunk should hold about one function: enough to make sense alone, but short
+    enough to be about one thing.
+    """
+
+    max_lines: int = 60
+
+    # Also protects against very long lines. About 750 to 1,000 tokens.
+    max_characters: int = 3_000
+
+    # Neighbouring chunks share a few lines, so code at a cut keeps some context.
+    overlap_lines: int = 5

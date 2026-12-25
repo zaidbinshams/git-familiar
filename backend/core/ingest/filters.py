@@ -90,4 +90,4 @@ def read_text(path: str, content: bytes) -> str | SkipReason:
     can_be_minified = PurePosixPath(path.lower()).suffix in MINIFIABLE_ENDINGS
     if can_be_minified and len(text) / line_count > MINIFIED_LINE_LENGTH:
         return SkipReason.MINIFIED
-    return text
+    return text.replace("\r\n", "\n")  # Windows line endings
