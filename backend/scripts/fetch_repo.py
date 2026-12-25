@@ -7,15 +7,17 @@ import asyncio
 import sys
 from collections import Counter
 
-from app.ingest.archive import read_archive
-from app.ingest.errors import IngestError
-from app.ingest.filters import SkipReason
-from app.ingest.github import download_repo, parse_repo_url
+from core.ingest.archive import read_archive
+from core.ingest.errors import IngestError
+from core.ingest.filters import SkipReason
+from core.ingest.github import download_repo, parse_repo_url
+from core.settings import Limits
 
 
 async def main(url: str) -> None:
-    download = await download_repo(parse_repo_url(url))
-    files = await asyncio.to_thread(read_archive, download.archive)
+    limits = Limits()
+    download = await download_repo(parse_repo_url(url), limits)
+    files = await asyncio.to_thread(read_archive, download.archive, limits)
 
     for file in files.kept:
         print(f"{len(file.text):>8,}  {file.path}")

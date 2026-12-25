@@ -3,14 +3,14 @@ import asyncio
 import httpx2
 import pytest
 
-from app.ingest import limits
-from app.ingest.errors import (
+from core.ingest.errors import (
     GitHubUnavailable,
     InvalidRepoUrl,
     RepoNotFound,
     RepoTooLarge,
 )
-from app.ingest.github import RepoName, download_repo, parse_repo_url
+from core.ingest.github import Download, RepoName, download_repo, parse_repo_url
+from core.settings import Limits
 
 COMMIT = "a" * 40
 
@@ -52,10 +52,10 @@ def test_rejects_anything_else(text):
         parse_repo_url(text)
 
 
-def download(answer) -> object:
+def download(answer, limits: Limits = Limits()) -> Download:
     """Run download_repo with a function that answers instead of GitHub."""
     transport = httpx2.MockTransport(answer)
-    return asyncio.run(download_repo(RepoName("Old", "Name"), transport))
+    return asyncio.run(download_repo(RepoName("Old", "Name"), limits, transport))
 
 
 def redirect_then(content: bytes):
@@ -79,12 +79,12 @@ def test_download_returns_official_name_and_commit():
     assert result.archive == b"archive"
 
 
-def test_download_stops_at_the_size_limit(monkeypatch):
-    monkeypatch.setattr(limits, "MAX_DOWNLOAD_BYTES", 10)
+def test_download_stops_at_the_size_limit():
+    limits = Limits(max_download_bytes=10)
 
-    assert download(redirect_then(b"x" * 10)).archive == b"x" * 10
+    assert download(redirect_then(b"x" * 10), limits).archive == b"x" * 10
     with pytest.raises(RepoTooLarge):
-        download(redirect_then(b"x" * 11))
+        download(redirect_then(b"x" * 11), limits)
 
 
 @pytest.mark.parametrize(

@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from enum import IntEnum
 from pathlib import PurePosixPath
 
-from app.ingest import limits
-from app.ingest.errors import RepoTooLarge
+from core.ingest.errors import RepoTooLarge
+from core.settings import Limits
 
 
 @dataclass(frozen=True)
@@ -48,7 +48,7 @@ def kind_of(path: str) -> Kind:
 
 
 def fit_to_limits(
-    files: list[SourceFile],
+    files: list[SourceFile], limits: Limits
 ) -> tuple[list[SourceFile], list[SourceFile]]:
     """Return the files that fit and the files that don't.
 
@@ -60,8 +60,8 @@ def fit_to_limits(
 
     for file in sorted(files, key=_importance):
         fits = (
-            size + file.size <= limits.MAX_TEXT_BYTES
-            and len(fitting) < limits.MAX_FILES
+            size + file.size <= limits.max_text_bytes
+            and len(fitting) < limits.max_files
         )
         if fits:
             fitting.append(file)
@@ -69,8 +69,8 @@ def fit_to_limits(
         elif kind_of(file.path) is Kind.CODE:
             raise RepoTooLarge(
                 "This repo is too large. Even without tests and docs, it has more than"
-                f" {limits.MAX_TEXT_BYTES // 1_000_000} MB of code"
-                f" or {limits.MAX_FILES:,} files."
+                f" {limits.max_text_bytes // 1_000_000} MB of code"
+                f" or {limits.max_files:,} files."
             )
         else:
             left_out.append(file)

@@ -1,12 +1,13 @@
 """Decides which files are junk for someone who wants to understand the code.
 
-Only files that were committed ever get here, so most build output is already gone.
+This assumes the files were committed, so most build output and all private files are
+already gone. For a folder on someone's computer, apply its .gitignore first.
 """
 
 from enum import StrEnum
 from pathlib import PurePosixPath
 
-from app.ingest import limits
+from core.settings import Limits
 
 
 class SkipReason(StrEnum):
@@ -51,7 +52,7 @@ MINIFIED_LINE_LENGTH = 300  # On average, over the whole file
 GIT_LFS_START = b"version https://git-lfs.github.com/"
 
 
-def skip_by_path(path: str, size: int) -> SkipReason | None:
+def skip_by_path(path: str, size: int, limits: Limits) -> SkipReason | None:
     """Check what is known before reading the file."""
     file = PurePosixPath(path.lower())
     folders = file.parts[:-1]
@@ -70,7 +71,7 @@ def skip_by_path(path: str, size: int) -> SkipReason | None:
         return SkipReason.BINARY
     if file.suffix in DATA_ENDINGS:
         return SkipReason.DATA
-    if size > limits.MAX_FILE_BYTES:
+    if size > limits.max_file_bytes:
         return SkipReason.TOO_LARGE
     return None
 

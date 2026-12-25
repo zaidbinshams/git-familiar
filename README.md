@@ -29,6 +29,13 @@ npm run dev
 
 Open http://localhost:5173.
 
+## How it's organized
+
+- `backend/core/` holds the logic: downloading a repo and choosing its files, and later searching and
+  answering. It knows nothing about the web, so other tools can use it too.
+- `backend/app/` is the API, a thin layer on top.
+- `frontend/` is the website.
+
 ## Try the download
 
 From `backend/`, this shows which files of a repo are kept and why the others are skipped:

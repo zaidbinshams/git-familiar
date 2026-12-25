@@ -1,7 +1,7 @@
 import pytest
 
-from app.ingest import limits
-from app.ingest.filters import SkipReason, read_text, skip_by_path
+from core.ingest.filters import SkipReason, read_text, skip_by_path
+from core.settings import Limits
 
 
 @pytest.mark.parametrize(
@@ -23,7 +23,7 @@ from app.ingest.filters import SkipReason, read_text, skip_by_path
     ],
 )
 def test_skips_junk(path, reason):
-    assert skip_by_path(path, size=100) is reason
+    assert skip_by_path(path, 100, Limits()) is reason
 
 
 @pytest.mark.parametrize(
@@ -40,12 +40,14 @@ def test_skips_junk(path, reason):
     ],
 )
 def test_keeps_useful_files(path):
-    assert skip_by_path(path, size=100) is None
+    assert skip_by_path(path, 100, Limits()) is None
 
 
 def test_skips_only_files_over_the_size_limit():
-    assert skip_by_path("a.py", limits.MAX_FILE_BYTES) is None
-    assert skip_by_path("a.py", limits.MAX_FILE_BYTES + 1) is SkipReason.TOO_LARGE
+    limits = Limits(max_file_bytes=10)
+
+    assert skip_by_path("a.py", 10, limits) is None
+    assert skip_by_path("a.py", 11, limits) is SkipReason.TOO_LARGE
 
 
 @pytest.mark.parametrize(

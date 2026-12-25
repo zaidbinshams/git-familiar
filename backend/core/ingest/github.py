@@ -10,13 +10,13 @@ from urllib.parse import urlsplit
 
 import httpx2
 
-from app.ingest import limits
-from app.ingest.errors import (
+from core.ingest.errors import (
     GitHubUnavailable,
     InvalidRepoUrl,
     RepoNotFound,
     RepoTooLarge,
 )
+from core.settings import Limits
 
 OWNER_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,38}")
 NAME_PATTERN = re.compile(r"[A-Za-z0-9._-]{1,100}")
@@ -85,7 +85,9 @@ def _invalid_url() -> InvalidRepoUrl:
 
 
 async def download_repo(
-    repo: RepoName, transport: httpx2.AsyncBaseTransport | None = None
+    repo: RepoName,
+    limits: Limits,
+    transport: httpx2.AsyncBaseTransport | None = None,
 ) -> Download:
     """Download the newest commit of the default branch.
 
@@ -95,7 +97,7 @@ async def download_repo(
     url = f"https://github.com/{repo}/archive/HEAD.tar.gz"
     try:
         async with (
-            asyncio.timeout(limits.DOWNLOAD_TIMEOUT_SECONDS),
+            asyncio.timeout(limits.download_timeout_seconds),
             # No limit per step: GitHub can be silent for a while before it sends a
             # large repo. The limit above covers everything together.
             httpx2.AsyncClient(
@@ -108,7 +110,7 @@ async def download_repo(
             if not found:
                 raise GitHubUnavailable("GitHub gave an unexpected answer.")
             owner, name, commit = found.groups()
-            archive = await _read_with_limit(response)
+            archive = await _read_with_limit(response, limits.max_download_bytes)
     except (httpx2.HTTPError, TimeoutError) as error:
         raise GitHubUnavailable(
             "Downloading from GitHub failed or took too long. Try again in a minute."
@@ -127,14 +129,14 @@ def _check_status(status: int, repo: RepoName) -> None:
         raise GitHubUnavailable(f"GitHub answered with status {status}.")
 
 
-async def _read_with_limit(response: httpx2.Response) -> bytes:
+async def _read_with_limit(response: httpx2.Response, max_bytes: int) -> bytes:
     """Stop as soon as the limit is passed. GitHub doesn't say the size up front."""
     data = bytearray()
     async for part in response.aiter_bytes():
         data += part
-        if len(data) > limits.MAX_DOWNLOAD_BYTES:
-            megabytes = limits.MAX_DOWNLOAD_BYTES // 1_000_000
+        if len(data) > max_bytes:
             raise RepoTooLarge(
-                f"This repo is too large: its download is over {megabytes} MB."
+                "This repo is too large: its download is over"
+                f" {max_bytes // 1_000_000} MB."
             )
     return bytes(data)

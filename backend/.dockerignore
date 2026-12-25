@@ -2,4 +2,5 @@
 *
 !requirements.txt
 !app
+!core
 **/__pycache__

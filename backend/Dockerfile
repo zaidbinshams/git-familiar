@@ -12,6 +12,7 @@ WORKDIR /srv
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+COPY core ./core
 COPY app ./app
 
 # Don't run as root.
