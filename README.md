@@ -5,8 +5,8 @@ point to the exact files and lines.
 
 **[Try it live](https://gitfamiliar.pages.dev)**
 
-> **In progress.** You can paste a repo, watch it being read and ask questions about it. Every claim in an
-> answer links to the exact lines behind it. Still to come: the onboarding map.
+> **In progress.** You can paste a repo, get an overview of it and ask questions about it. Every fact and
+> every claim links to the exact lines behind it. Still to come: a guide for getting started with the code.
 
 ## Run it locally
 
@@ -87,6 +87,20 @@ These keep a public demo within the free tiers. Change them in `backend/.env`.
 | Parts read, for everyone together | 800 a day, so that questions keep working |
 
 Visitors are told apart by their IP address, which is kept in memory for up to an hour.
+
+## The overview
+
+Beside the chat, the page of a repo shows its languages, where it starts, what it is built with, how to run
+it and how its folders are organized. It is already there while the repo is still being read.
+
+Plain code finds all of this, without AI. It reads package files such as `package.json`, `pyproject.toml`
+and `go.mod`, the commands in the README, and typical starting points such as `func main()`. It only names
+well-known frameworks, and shows commands exactly as the repo wrote them. To see it in the terminal, without
+a Gemini key:
+
+```bash
+.venv/bin/python -m scripts.show_overview pallets/flask
+```
 
 ## Ask a question
 

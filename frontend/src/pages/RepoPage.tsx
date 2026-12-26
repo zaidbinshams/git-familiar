@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router'
 import ErrorPanel from '../components/ErrorPanel'
 import IndexingProgress from '../components/IndexingProgress'
 import Workspace from '../components/Workspace'
+import type { RepoStatus } from '../types'
 import { useIsSlow } from '../useIsSlow'
 import { isWorking, useRepoStatus } from '../useRepoStatus'
 
@@ -62,30 +63,35 @@ export default function RepoPage() {
         </p>
       )
     }
-    if (isWorking(status)) {
-      return (
-        <IndexingProgress
-          status={status}
-          minutesLeft={minutesLeft}
-          isReconnecting={isReconnecting}
-        />
-      )
-    }
-    if (status.state === 'interrupted') {
-      return (
-        <section className="panel">
-          <h2>Reading this repo was interrupted</h2>
-          <p>
-            {status.chunks_done} of {status.chunks_total} parts are done and saved.
-          </p>
-          <p className="actions">
-            <button type="button" onClick={start}>
-              Carry on
-            </button>
-          </p>
-        </section>
-      )
-    }
-    return <Workspace status={status} onUpdating={follow} />
+    const progress = isWorking(status) && (
+      <IndexingProgress
+        status={status}
+        minutesLeft={minutesLeft}
+        isReconnecting={isReconnecting}
+      />
+    )
+    // Before the download, there is nothing else to show.
+    if (progress && status.state !== 'embedding') return progress
+    return (
+      <Workspace status={status} onUpdating={follow}>
+        {progress || (status.state === 'interrupted' && interrupted(status)) || undefined}
+      </Workspace>
+    )
+  }
+
+  function interrupted(status: RepoStatus) {
+    return (
+      <section className="panel">
+        <h2>Reading this repo was interrupted</h2>
+        <p>
+          {status.chunks_done} of {status.chunks_total} parts are done and saved.
+        </p>
+        <p className="actions">
+          <button type="button" onClick={start}>
+            Carry on
+          </button>
+        </p>
+      </section>
+    )
   }
 }

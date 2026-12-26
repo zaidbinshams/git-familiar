@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
-import { READY } from './test-data'
+import { OVERVIEW, READY } from './test-data'
 import type { RepoStatus } from './types'
 
 type Answer = Partial<RepoStatus> | { http: number; code: string } | Error
@@ -26,6 +26,7 @@ afterEach(() => {
 
 async function fakeServer(url: string, init?: RequestInit): Promise<Response> {
   if (url.endsWith('/api/health')) return Response.json({ status: 'ok' })
+  if (url.endsWith('/overview')) return Response.json(OVERVIEW)
   if (init?.method === 'POST') posted.push(JSON.parse(String(init.body)).url)
   const answer = answers.length > 1 ? answers.shift()! : answers[0]
   if (answer instanceof Error) throw answer
@@ -109,6 +110,7 @@ test('shows the progress until the repo is ready', async () => {
   screen.getByText('10 of 40 parts read.') // The first batch says nothing about the speed
   await wait(2000)
   screen.getByText('20 of 40 parts read. Less than a minute left.')
+  screen.getByRole('heading', { name: 'Overview' }) // Something to read meanwhile
   await wait(2000)
   screen.getByRole('heading', { name: 'What was read' })
   screen.getByText('3 files: not text')

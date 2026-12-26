@@ -5,12 +5,14 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
-from app.indexes import IndexCache
+from app.cache import RepoCache
 from app.jobs import IndexingJobs
 from app.rate_limit import RateLimiter
 from core.answers.loop import Answerer
 from core.ingest.github import RepoName
+from core.overview.models import Overview
 from core.providers.base import Embedder
+from core.search import ChunkIndex
 from core.storage import Storage, StoredRepo
 
 
@@ -26,8 +28,12 @@ def get_jobs(request: Request) -> IndexingJobs:
     return request.app.state.jobs
 
 
-def get_indexes(request: Request) -> IndexCache:
+def get_indexes(request: Request) -> RepoCache[ChunkIndex]:
     return request.app.state.indexes
+
+
+def get_overviews(request: Request) -> RepoCache[Overview]:
+    return request.app.state.overviews
 
 
 def get_answerer(request: Request) -> Answerer:
@@ -45,7 +51,8 @@ def get_question_limiter(request: Request) -> RateLimiter:
 StorageDep = Annotated[Storage, Depends(get_storage)]
 EmbedderDep = Annotated[Embedder, Depends(get_embedder)]
 JobsDep = Annotated[IndexingJobs, Depends(get_jobs)]
-IndexesDep = Annotated[IndexCache, Depends(get_indexes)]
+IndexesDep = Annotated[RepoCache[ChunkIndex], Depends(get_indexes)]
+OverviewsDep = Annotated[RepoCache[Overview], Depends(get_overviews)]
 AnswererDep = Annotated[Answerer, Depends(get_answerer)]
 RepoLimiterDep = Annotated[RateLimiter, Depends(get_repo_limiter)]
 QuestionLimiterDep = Annotated[RateLimiter, Depends(get_question_limiter)]

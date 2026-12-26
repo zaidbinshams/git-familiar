@@ -11,14 +11,16 @@ from pydantic import BaseModel
 from app.access import require_proxy_secret
 from app.config import settings
 from app.errors import add_error_handlers
-from app.indexes import IndexCache
+from app.cache import RepoCache
 from app.jobs import IndexingJobs
 from app.providers import create_chat, create_embedder
 from app.rate_limit import RateLimiter
-from app.routers import files, questions, repos
+from app.routers import files, overview, questions, repos
 from app.storage import open_storage
 from core.answers.loop import Answerer
 from core.indexing import embed_repo, prepare_repo
+from core.overview.build import build_overview
+from core.search import ChunkIndex
 from core.settings import Limits
 
 
@@ -38,7 +40,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.storage = storage
     app.state.embedder = embedder
     app.state.jobs = jobs
-    app.state.indexes = IndexCache(storage)
+    # One index needs about 8 MB at most, and an overview far less.
+    app.state.indexes = RepoCache(storage.load_vectors, ChunkIndex, size=10)
+    app.state.overviews = RepoCache(storage.read_files, build_overview, size=50)
     app.state.answerer = Answerer(embedder, create_chat(settings))
     app.state.repo_limiter = RateLimiter(settings.new_repos_per_hour, "new repos")
     app.state.question_limiter = RateLimiter(settings.questions_per_hour, "questions")
@@ -67,6 +71,7 @@ add_error_handlers(app)
 app.include_router(repos.router)
 app.include_router(questions.router)
 app.include_router(files.router)
+app.include_router(overview.router)
 
 
 class Health(BaseModel):

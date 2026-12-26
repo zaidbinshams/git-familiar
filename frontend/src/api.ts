@@ -1,6 +1,6 @@
 // All calls to the backend live in this file.
 
-import type { Answer, RepoFile, RepoStatus } from './types'
+import type { Answer, Overview, RepoFile, RepoStatus } from './types'
 
 // Once deployed, /api on our own address is passed on to the backend.
 const DEFAULT_URL = import.meta.env.DEV ? 'http://localhost:8000' : ''
@@ -32,6 +32,15 @@ export function getRepoStatus(
   signal?: AbortSignal,
 ): Promise<RepoStatus> {
   return callApi(repoPath(owner, name), { signal })
+}
+
+/** Available as soon as the repo is downloaded, so before questions are possible. */
+export function getOverview(
+  owner: string,
+  name: string,
+  signal?: AbortSignal,
+): Promise<Overview> {
+  return callApi(`${repoPath(owner, name)}/overview`, { signal })
 }
 
 export function askQuestion(

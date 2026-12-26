@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 from core.chunking import Chunk
 from core.ingest.collector import RepoFiles
 from core.ingest.github import RepoName
+from core.ingest.selection import SourceFile
 from core.languages import language_of
 
 # AUTOINCREMENT never gives out a number twice. Otherwise a late vector for a deleted
@@ -273,6 +274,14 @@ class Storage:
                 "SELECT text FROM files WHERE repo_id = ? AND path = ?", (repo_id, path)
             ).fetchone()
         return row[0] if row else None
+
+    def read_files(self, repo_id: int) -> list[SourceFile]:
+        """Every file of the repo, by path."""
+        with self._open() as db:
+            rows = db.execute(
+                "SELECT path, text FROM files WHERE repo_id = ? ORDER BY path", (repo_id,)
+            ).fetchall()
+        return [SourceFile(path, text, len(text.encode())) for path, text in rows]
 
     @contextmanager
     def _open(self) -> Iterator[Any]:

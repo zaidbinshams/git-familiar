@@ -1,6 +1,6 @@
 // Shared by the tests. Not part of the website.
 
-import type { Answer, RepoStatus } from './types'
+import type { Answer, Overview, RepoStatus } from './types'
 
 export const READY: RepoStatus = {
   owner: 'octocat',
@@ -38,5 +38,57 @@ export const ANSWER: Answer = {
     { path: 'tests/test_login.py', start_line: 1, end_line: 2 },
     { path: 'README.md', start_line: 1, end_line: 9 },
     { path: 'setup.py', start_line: 1, end_line: 5 },
+  ],
+}
+
+const line = (path: string, number: number) => ({ path, start_line: number, end_line: number })
+
+export const OVERVIEW: Overview = {
+  commit: 'abcdef1234567890',
+  languages: [
+    { name: 'Python', lines: 900, percent: 99.95 },
+    { name: 'Shell', lines: 1, percent: 0 },
+  ],
+  technologies: [
+    {
+      name: 'FastAPI',
+      what: 'web framework',
+      only_for_development: false,
+      source: line('requirements.txt', 1),
+    },
+    {
+      name: 'pytest',
+      what: 'tests',
+      only_for_development: true,
+      source: line('requirements.txt', 2),
+    },
+  ],
+  entry_points: [{ what: 'Command `hello`', source: line('src/app/login.py', 2) }],
+  commands: [
+    {
+      title: 'Install',
+      text: 'cd hello\npip install .',
+      source: { path: 'README.md', start_line: 5, end_line: 6 },
+    },
+  ],
+  scripts: Array.from({ length: 9 }, (_, index) => ({
+    title: `make step-${index}`,
+    text: `echo ${index}`,
+    source: line('Makefile', index + 1),
+  })),
+  folders: [
+    {
+      path: 'src/app',
+      file_count: 9,
+      language: 'Python',
+      purpose: null,
+      folders: [
+        { path: 'src/app/db', file_count: 1, language: null, purpose: null, folders: [] },
+      ],
+    },
+    { path: 'tests', file_count: 2, language: 'Python', purpose: 'tests', folders: [] },
+  ],
+  package_files: [
+    { kind: 'Python', name: null, dependency_count: 1, source: line('requirements.txt', 1) },
   ],
 }

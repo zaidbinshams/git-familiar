@@ -51,6 +51,7 @@ function title(state: RepoStatus['state']): string {
 function detail(status: RepoStatus, minutesLeft: number | null): string {
   if (status.state === 'queued') {
     const count = status.repos_ahead
+    if (count === 0) return 'It is next.'
     return count === 1 ? '1 repo is ahead of this one.' : `${count} repos are ahead of this one.`
   }
   if (status.state === 'downloading') return 'Picking the files worth reading.'

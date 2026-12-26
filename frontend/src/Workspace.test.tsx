@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import Workspace from './components/Workspace'
-import { ANSWER, READY } from './test-data'
+import { ANSWER, OVERVIEW, READY } from './test-data'
 import type { Answer, RepoStatus } from './types'
 
 const FILES: Record<string, string> = {
@@ -16,6 +16,7 @@ let filesOpened: string[]
 /** What the fake server does when asked for an update. */
 let update: () => Promise<Response>
 let updates: object[]
+let overview: () => Promise<Response>
 
 beforeEach(() => {
   questions = []
@@ -23,6 +24,7 @@ beforeEach(() => {
   updates = []
   update = async () => Response.json({ ...READY, is_updating: true })
   answer = async () => Response.json(ANSWER)
+  overview = async () => Response.json(OVERVIEW)
   vi.stubGlobal('fetch', vi.fn(fakeServer))
   Element.prototype.scrollIntoView = vi.fn() // Missing in the test browser
 })
@@ -38,6 +40,7 @@ async function fakeServer(address: string, init?: RequestInit): Promise<Response
     questions.push(JSON.parse(String(init?.body)).question)
     return answer()
   }
+  if (url.pathname.endsWith('/overview')) return overview()
   if (init?.method === 'POST') {
     updates.push(JSON.parse(String(init.body)))
     return update()
@@ -223,4 +226,57 @@ test('an answer about an older version still links to the right lines on GitHub'
   await screen.findByText('Lines may have moved.')
   const link = screen.getByRole('link', { name: 'View on GitHub' })
   expect(link.getAttribute('href')).toContain('/octocat/hello/blob/0ld/src/app/login.py')
+})
+
+test('the overview leads to the lines behind each fact, and back', async () => {
+  render(<Workspace status={READY} onUpdating={() => {}} />)
+  await screen.findByRole('heading', { name: 'Overview' })
+  screen.getByText('under 0.1%')
+  screen.getByText('9 files, Python')
+  screen.getByText('2 files, tests')
+  const start = screen.getByRole('button', { name: 'app/login.py:2' })
+
+  start.focus()
+  fireEvent.click(start)
+  await screen.findByLabelText('Line 2 of src/app/login.py')
+  expect(screen.queryByRole('heading', { name: 'Overview' })).toBeNull() // Behind the code
+
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  screen.getByRole('heading', { name: 'Overview' })
+  expect(document.activeElement).toBe(start)
+})
+
+test('long lists of the overview can be opened', async () => {
+  render(<Workspace status={READY} onUpdating={() => {}} />)
+  await screen.findByText('make step-5')
+  expect(screen.queryByText('make step-6')).toBeNull()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Show all 9' }))
+
+  screen.getByText('make step-8')
+})
+
+test('the chat works without the overview, which can be loaded again', async () => {
+  overview = async () => Response.json({ code: 'x', message: 'No luck.' }, { status: 503 })
+  render(<Workspace status={READY} onUpdating={() => {}} />)
+  await screen.findByText('No luck.')
+  screen.getByRole('textbox')
+
+  overview = async () => Response.json(OVERVIEW)
+  fireEvent.click(screen.getByRole('button', { name: 'Load the overview again' }))
+
+  await screen.findByText('make step-0')
+  expect(screen.queryByText('No luck.')).toBeNull()
+})
+
+test('a new version gets a new overview', async () => {
+  const { rerender } = render(<Workspace status={READY} onUpdating={() => {}} />)
+  await screen.findByText('FastAPI')
+
+  const folders = [{ ...OVERVIEW.folders[1], path: 'brand-new' }]
+  overview = async () => Response.json({ ...OVERVIEW, commit: 'new', folders })
+  const details = { ...READY.details!, commit: 'new' }
+  rerender(<Workspace status={{ ...READY, details }} onUpdating={() => {}} />)
+
+  await screen.findByText('brand-new/')
 })

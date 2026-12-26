@@ -1,46 +1,68 @@
-import { useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import type { Citation, RepoStatus } from '../types'
+import { useOverview } from '../useOverview'
 import Chat from './Chat'
 import CodePanel from './CodePanel'
+import Overview from './Overview'
 import RepoSummary from './RepoSummary'
 
 interface Props {
   status: RepoStatus
   /** Called when the visitor has started an update. */
   onUpdating: () => void
+  /** Shown in place of the chat, until questions are possible. */
+  children?: ReactNode
 }
 
-/** The page of a repo that is ready: the chat, and beside it the code it cites. */
-export default function Workspace({ status, onUpdating }: Props) {
+/** The page of a downloaded repo: the chat, and beside it the overview or some code. */
+export default function Workspace({ status, onUpdating, children }: Props) {
   const [open, setOpen] = useState<{ citation: Citation; commit: string } | null>(null)
   const openedFrom = useRef<Element | null>(null)
   const { owner, name } = status
+  const { overview, problem, retry } = useOverview(owner, name, status.details?.commit)
+  const isOpen = open !== null
 
   function openCode(citation: Citation, commit: string) {
     openedFrom.current = document.activeElement
     setOpen({ citation, commit })
   }
 
-  function closeCode() {
-    setOpen(null)
-    // Go back to the citation, so that keyboard users don't lose their place.
-    if (openedFrom.current instanceof HTMLElement) openedFrom.current.focus()
-  }
+  useEffect(() => {
+    // Go back to the citation, so that keyboard users don't lose their place. Only after
+    // closing, because hidden buttons can't get the focus.
+    if (!isOpen && openedFrom.current instanceof HTMLElement) openedFrom.current.focus()
+  }, [isOpen])
 
   return (
     <div className="workspace">
-      <Chat owner={owner} name={name} open={open?.citation ?? null} onOpen={openCode} />
+      {children ?? (
+        <Chat owner={owner} name={name} open={open?.citation ?? null} onOpen={openCode} />
+      )}
       <aside>
-        {open ? (
+        {/* Keeps its place behind the code, so that the page doesn't jump. */}
+        <div className="about" style={{ visibility: isOpen ? 'hidden' : undefined }}>
+          {overview && (
+            <Overview overview={overview} open={open?.citation ?? null} onOpen={openCode} />
+          )}
+          {problem && !overview && (
+            <section>
+              <h2>Overview</h2>
+              <p className="problem">{problem}</p>
+              <button type="button" className="quiet" onClick={retry}>
+                Load the overview again
+              </button>
+            </section>
+          )}
+          <RepoSummary status={status} onUpdating={onUpdating} />
+        </div>
+        {open && (
           <CodePanel
             owner={owner}
             name={name}
             commit={open.commit}
             citation={open.citation}
-            onClose={closeCode}
+            onClose={() => setOpen(null)}
           />
-        ) : (
-          <RepoSummary status={status} onUpdating={onUpdating} />
         )}
       </aside>
     </div>

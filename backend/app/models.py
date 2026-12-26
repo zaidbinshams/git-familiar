@@ -6,6 +6,7 @@ from enum import StrEnum
 from pydantic import BaseModel, ConfigDict, Field
 
 from core.answers.models import Answer
+from core.overview.models import Overview
 
 
 class ErrorResponse(BaseModel):
@@ -41,6 +42,10 @@ class QuestionRequest(BaseModel):
 
 class RepoAnswer(Answer):
     commit: str = Field(description="The version of the repo that the answer is about")
+
+
+class RepoOverview(Overview):
+    commit: str = Field(description="The version of the repo that the overview is about")
 
 
 class FileResponse(BaseModel):

@@ -1,5 +1,5 @@
 // The shape of the API's answers. Keep in step with backend/app/models.py and
-// backend/core/answers/models.py.
+// backend/core/answers/models.py and backend/core/overview/models.py.
 
 export type RepoState =
   | 'queued'
@@ -51,6 +51,48 @@ export interface Answer {
   claims: { text: string; citations: Citation[] }[]
   /** The closest code, best first. */
   searched: Citation[]
+}
+
+export interface Technology {
+  name: string
+  /** Such as "web framework" */
+  what: string
+  only_for_development: boolean
+  source: Citation
+}
+
+export interface Command {
+  title: string
+  text: string
+  source: Citation
+}
+
+export interface Folder {
+  path: string
+  file_count: number
+  language: string | null
+  /** Only for well-known names, such as docs */
+  purpose: string | null
+  folders: Folder[]
+}
+
+export interface Overview {
+  /** The version of the repo that the overview is about. */
+  commit: string
+  languages: { name: string; lines: number; percent: number }[]
+  technologies: Technology[]
+  entry_points: { what: string; source: Citation }[]
+  /** From the README and the guide for contributors */
+  commands: Command[]
+  /** From package.json and Makefiles */
+  scripts: Command[]
+  folders: Folder[]
+  package_files: {
+    kind: string
+    name: string | null
+    dependency_count: number
+    source: Citation
+  }[]
 }
 
 export interface RepoFile {
