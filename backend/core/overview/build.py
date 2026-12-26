@@ -40,7 +40,7 @@ FOLDER_LEVELS = 2
 
 def build_overview(files: list[SourceFile]) -> Overview:
     # Without tests, docs and examples, unless the repo has nothing else.
-    main_files = [file for file in files if not _is_side(file.path)] or files
+    main_files = [file for file in files if not is_side(file.path)] or files
     packages = [package for file in main_files if (package := read_package(file))]
     packages = [package for package in packages if package.name or package.dependencies]
     packages.sort(key=lambda package: (package.path.count("/"), package.path))
@@ -55,7 +55,7 @@ def build_overview(files: list[SourceFile]) -> Overview:
     )
 
 
-def _is_side(path: str) -> bool:
+def is_side(path: str) -> bool:
     # Deeper down, "samples" can be part of a Java package, for example.
     top_folders = PurePosixPath(path.lower()).parts[:-1][:3]
     return kind_of(path) is not Kind.CODE or bool(SIDE_FOLDERS.intersection(top_folders))

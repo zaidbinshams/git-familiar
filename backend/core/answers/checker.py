@@ -10,6 +10,8 @@ measured in the evaluation.
 """
 
 import re
+from collections.abc import Iterable
+from typing import Protocol
 
 from core.answers.models import Citation, Claim, DraftAnswer, DraftCitation
 from core.chunking import Chunk
@@ -17,22 +19,38 @@ from core.chunking import Chunk
 NAME_IN_TEXT = re.compile(r"`([^`]+)`")
 
 
+class Draft(Protocol):
+    """Anything Gemini wrote that has a text and citations."""
+
+    text: str
+    citations: list[DraftCitation]
+
+
 def check_claims(draft: DraftAnswer, passages: list[Chunk]) -> list[Claim]:
-    """Return the claims that pass. Citations that don't pass are removed."""
-    known_words = _words(" ".join(f"{p.path} {p.text}" for p in passages))
-    claims = []
+    """Return the claims that pass."""
+    known_words = words_in(passages)
+    checked = [check_claim(claim, passages, known_words) for claim in draft.claims]
+    return [claim for claim in checked if claim]
 
-    for claim in draft.claims:
-        text = claim.text.strip()
-        citations = []
-        for draft_citation in claim.citations:
-            citation = _check_citation(draft_citation, passages)
-            if citation and citation not in citations:
-                citations.append(citation)
-        if text and citations and _names_exist(text, known_words):
-            claims.append(Claim(text=text, citations=citations))
 
-    return claims
+def check_claim(
+    draft: Draft, passages: list[Chunk], known_words: set[str]
+) -> Claim | None:
+    """Return the claim if it passes. Citations that don't pass are removed."""
+    text = draft.text.strip()
+    citations = []
+    for draft_citation in draft.citations:
+        citation = _check_citation(draft_citation, passages)
+        if citation and citation not in citations:
+            citations.append(citation)
+    if text and citations and _names_exist(text, known_words):
+        return Claim(text=text, citations=citations)
+    return None
+
+
+def words_in(passages: Iterable[Chunk], paths: Iterable[str] = ()) -> set[str]:
+    """Every word that a claim may use as a name."""
+    return _words(" ".join([*(f"{p.path} {p.text}" for p in passages), *paths]))
 
 
 def _check_citation(citation: DraftCitation, passages: list[Chunk]) -> Citation | None:

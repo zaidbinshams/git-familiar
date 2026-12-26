@@ -1,5 +1,5 @@
 // The shape of the API's answers. Keep in step with backend/app/models.py and
-// backend/core/answers/models.py and backend/core/overview/models.py.
+// models.py in backend/core/answers/, backend/core/overview/ and backend/core/guide/.
 
 export type RepoState =
   | 'queued'
@@ -43,12 +43,17 @@ export interface Citation {
   end_line: number
 }
 
+export interface Claim {
+  text: string
+  citations: Citation[]
+}
+
 export interface Answer {
   /** The version of the repo that the answer is about. */
   commit: string
   /** `not_verified`: there was an answer, but none of it passed the checks. */
   status: 'answered' | 'not_found' | 'not_verified'
-  claims: { text: string; citations: Citation[] }[]
+  claims: Claim[]
   /** The closest code, best first. */
   searched: Citation[]
 }
@@ -93,6 +98,24 @@ export interface Overview {
     dependency_count: number
     source: Citation
   }[]
+}
+
+/** A file or folder, and what there is to know about it. */
+export interface GuidePart extends Claim {
+  path: string
+}
+
+export interface RepoGuide {
+  /** The version of the repo that the guide is about. */
+  commit: string
+  /** Empty until someone asks for it. */
+  guide: {
+    summary: Claim[]
+    architecture: Claim[]
+    key_parts: GuidePart[]
+    /** The first one to read first */
+    reading_order: GuidePart[]
+  } | null
 }
 
 export interface RepoFile {

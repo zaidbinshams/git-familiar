@@ -335,7 +335,7 @@ dl ul {
   margin-top: 1.5rem;
 }
 
-/* --- Overview --- */
+/* --- Guide and overview --- */
 
 .about {
   display: grid;
@@ -343,6 +343,7 @@ dl ul {
   min-width: 0;
 }
 
+.guide h3,
 .overview h3 {
   margin: 2rem 0 0;
   font-size: 1.0625rem;
@@ -368,6 +369,48 @@ dl ul {
   overflow-wrap: anywhere;
 }
 
+.guide h3 + * {
+  margin-top: 0.75rem;
+}
+
+.guide h4 {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.guide ul,
+.guide ol {
+  display: grid;
+  gap: 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.guide ol {
+  counter-reset: step;
+}
+
+/* The numbers matter here: this is the order to read in. */
+.guide ol li {
+  position: relative;
+  counter-increment: step;
+  padding-left: 2.25rem;
+}
+
+.guide ol li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.guide button:not(.citation) {
+  margin-top: 1rem;
+}
+
+.guide .muted,
 .overview .muted {
   font-size: 0.9375rem;
 }
@@ -473,6 +516,7 @@ article h2 {
 }
 
 article code,
+.guide code,
 .overview code {
   padding: 0.0625em 0.3em;
   border-radius: 4px;

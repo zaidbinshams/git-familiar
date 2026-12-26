@@ -27,6 +27,7 @@ afterEach(() => {
 async function fakeServer(url: string, init?: RequestInit): Promise<Response> {
   if (url.endsWith('/api/health')) return Response.json({ status: 'ok' })
   if (url.endsWith('/overview')) return Response.json(OVERVIEW)
+  if (url.endsWith('/guide')) return Response.json({ commit: 'x', guide: null })
   if (init?.method === 'POST') posted.push(JSON.parse(String(init.body)).url)
   const answer = answers.length > 1 ? answers.shift()! : answers[0]
   if (answer instanceof Error) throw answer

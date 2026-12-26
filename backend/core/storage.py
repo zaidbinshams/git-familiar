@@ -61,6 +61,12 @@ CREATE TABLE IF NOT EXISTS vectors (
 )
 """,
     """
+CREATE TABLE IF NOT EXISTS guides (
+    repo_id INTEGER PRIMARY KEY,
+    guide   TEXT NOT NULL  -- JSON, see core/guide/models.py
+)
+""",
+    """
 CREATE TABLE IF NOT EXISTS embedded_per_day (
     day    TEXT PRIMARY KEY,
     chunks INTEGER NOT NULL
@@ -283,6 +289,22 @@ class Storage:
             ).fetchall()
         return [SourceFile(path, text, len(text.encode())) for path, text in rows]
 
+    def save_guide(self, repo_id: int, guide: str) -> None:
+        """Does nothing if the repo was updated or deleted in the meantime."""
+        with self._open() as db:
+            db.execute(
+                "INSERT OR REPLACE INTO guides (repo_id, guide)"
+                " SELECT id, ? FROM repos WHERE id = ?",
+                (guide, repo_id),
+            )
+
+    def read_guide(self, repo_id: int) -> str | None:
+        with self._open() as db:
+            row = db.execute(
+                "SELECT guide FROM guides WHERE repo_id = ?", (repo_id,)
+            ).fetchone()
+        return row[0] if row else None
+
     @contextmanager
     def _open(self) -> Iterator[Any]:
         """Open a connection. Commits at the end, but not after an error."""
@@ -392,4 +414,5 @@ def _delete_versions(db: Any, repo: RepoName, keep_ids: list[int]) -> None:
     )
     db.execute(f"DELETE FROM chunks WHERE repo_id IN ({ids})", values)
     db.execute(f"DELETE FROM files WHERE repo_id IN ({ids})", values)
+    db.execute(f"DELETE FROM guides WHERE repo_id IN ({ids})", values)
     db.execute(f"DELETE FROM repos WHERE id IN ({ids})", values)

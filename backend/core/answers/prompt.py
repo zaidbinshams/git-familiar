@@ -64,11 +64,15 @@ MAX_FILES_IN_PROMPT = 400
 def answer_request(question: str, passages: list[Chunk]) -> str:
     return _to_json(
         question=question,
-        passages=[
-            {"id": number, "path": passage.path, "code": _with_line_numbers(passage)}
-            for number, passage in enumerate(passages, start=1)
-        ],
+        passages=describe_passages(passages),
     )
+
+
+def describe_passages(passages: list[Chunk]) -> list[dict]:
+    return [
+        {"id": number, "path": passage.path, "code": _with_line_numbers(passage)}
+        for number, passage in enumerate(passages, start=1)
+    ]
 
 
 def search_request(question: str, paths: list[str]) -> str:

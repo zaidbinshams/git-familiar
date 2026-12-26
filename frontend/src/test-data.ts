@@ -1,6 +1,6 @@
 // Shared by the tests. Not part of the website.
 
-import type { Answer, Overview, RepoStatus } from './types'
+import type { Answer, Overview, RepoGuide, RepoStatus } from './types'
 
 export const READY: RepoStatus = {
   owner: 'octocat',
@@ -91,4 +91,17 @@ export const OVERVIEW: Overview = {
   package_files: [
     { kind: 'Python', name: null, dependency_count: 1, source: line('requirements.txt', 1) },
   ],
+}
+
+export const GUIDE: RepoGuide = {
+  commit: 'abcdef1234567890',
+  guide: {
+    summary: [{ text: 'It says `hello`.', citations: [line('README.md', 1)] }],
+    architecture: [{ text: 'It has one step.', citations: [line('README.md', 2)] }],
+    key_parts: [{ path: 'src/app', text: 'All of it.', citations: [line('src/app/login.py', 1)] }],
+    reading_order: [
+      { path: 'src/app/login.py', text: 'Start here.', citations: [line('src/app/login.py', 3)] },
+      { path: 'setup.py', text: 'Then this.', citations: [line('setup.py', 1)] },
+    ],
+  },
 }

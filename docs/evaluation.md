@@ -69,6 +69,28 @@ So all 44 claims of the last run were compared with their lines:
 - Two say that a redirect has status 301, which is a few lines below the cited ones. One says that
   something doesn't exist, which no line can show.
 
+## The guides
+
+A guide has no expected answer to compare with. So one guide per repo was written, and each of its claims
+was compared with the lines it cites:
+
+| Repo | Claims | Right | Wrong detail |
+| --- | --- | --- | --- |
+| `expressjs/cors` | 6 | 6 | 0 |
+| `gorilla/mux` | 14 | 13 | 1 |
+| `zaidbinshams/delete-your-github` | 16 | 15 | 1 |
+| `pallets/flask` | 19 | 19 | 0 |
+| **Together** | **55** | **53** | **2** |
+
+- **The two mistakes:** one names `http.ServeHTTP`, but the method belongs to `http.Handler`. The other says
+  that "test coverage" is scored, but the code only looks for test files.
+- **The cited lines** show everything the claim says for 45 of the 55. For 8, a part of it is true but
+  stands elsewhere in the code.
+- **What changed because of it:** the first `flask` guide didn't explain how a request is handled, because
+  that code starts at line 993 of a file. Since then, a keyword search adds such code to the passages.
+
+Every guide is written anew, so another one can have other mistakes. The website says so above each guide.
+
 ## Every question of the last run
 
 The full answers with their citations are in [`results.json`](../backend/evaluation/results.json).

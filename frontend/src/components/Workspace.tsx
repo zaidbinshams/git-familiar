@@ -3,6 +3,7 @@ import type { Citation, RepoStatus } from '../types'
 import { useOverview } from '../useOverview'
 import Chat from './Chat'
 import CodePanel from './CodePanel'
+import Guide from './Guide'
 import Overview from './Overview'
 import RepoSummary from './RepoSummary'
 
@@ -14,7 +15,7 @@ interface Props {
   children?: ReactNode
 }
 
-/** The page of a downloaded repo: the chat, and beside it the overview or some code. */
+/** The page of a downloaded repo: the chat, and beside it what there is to know. */
 export default function Workspace({ status, onUpdating, children }: Props) {
   const [open, setOpen] = useState<{ citation: Citation; commit: string } | null>(null)
   const openedFrom = useRef<Element | null>(null)
@@ -41,6 +42,13 @@ export default function Workspace({ status, onUpdating, children }: Props) {
       <aside>
         {/* Keeps its place behind the code, so that the page doesn't jump. */}
         <div className="about" style={{ visibility: isOpen ? 'hidden' : undefined }}>
+          <Guide
+            owner={owner}
+            name={name}
+            commit={status.details?.commit}
+            open={open?.citation ?? null}
+            onOpen={openCode}
+          />
           {overview && (
             <Overview overview={overview} open={open?.citation ?? null} onOpen={openCode} />
           )}

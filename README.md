@@ -5,8 +5,8 @@ point to the exact files and lines.
 
 **[Try it live](https://gitfamiliar.pages.dev)**
 
-> **In progress.** You can paste a repo, get an overview of it and ask questions about it. Every fact and
-> every claim links to the exact lines behind it. Still to come: a guide for getting started with the code.
+> **In progress.** You can paste a repo, get an overview and a guide to it, and ask questions. Every fact
+> and every claim links to lines in the code. Still to come: ideas for a first contribution.
 
 ## Run it locally
 
@@ -83,6 +83,7 @@ These keep a public demo within the free tiers. Change them in `backend/.env`.
 | Limit | Default |
 | --- | --- |
 | New repos per visitor | 5 an hour |
+| New guides per visitor | 5 an hour |
 | Questions per visitor | 30 an hour |
 | Parts read, for everyone together | 800 a day, so that questions keep working |
 
@@ -100,6 +101,19 @@ a Gemini key:
 
 ```bash
 .venv/bin/python -m scripts.show_overview pallets/flask
+```
+
+## The guide
+
+One click has Gemini write a guide for someone new to the repo: what it does, how it fits together, its key
+parts and what to read first. It takes about 10 seconds and is saved for everyone, until the repo is updated.
+
+Plain code picks what Gemini gets to see: the README, package files, the places where programs start, the
+code that handles requests or commands, and the files that most others import. The guide then goes through
+the same checks as an answer. To write one in the terminal, for a repo that has been indexed:
+
+```bash
+.venv/bin/python -m scripts.write_guide pallets/click
 ```
 
 ## Ask a question
@@ -141,6 +155,8 @@ instead.
 The 5 misses were incomplete, or said "it doesn't do that" instead of "not found". None of the 44 claims
 was false, and for 41 of them the cited lines show everything the claim says.
 [Every question, the method and what changed because of it](docs/evaluation.md)
+
+Four guides were checked the same way: 53 of their 55 claims were right, and 2 had a wrong detail.
 
 ## Tests
 

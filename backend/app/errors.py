@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 
 from app.models import ErrorResponse
 from app.rate_limit import TooManyRequests
+from core.guide.write import GuideNotVerified
 from core.ingest import errors as ingest
 from core.providers import base as providers
 from core.storage import StorageError
@@ -50,6 +51,7 @@ KNOWN_ERRORS: dict[type[Exception], tuple[int, str]] = {
     ingest.RepoTooLarge: (422, "repo_too_large"),
     ingest.NothingToRead: (422, "nothing_to_read"),
     ingest.IngestError: (502, "github_unavailable"),
+    GuideNotVerified: (502, "guide_not_verified"),
     providers.DailyQuotaReached: (503, "ai_quota_reached"),
     providers.ProviderBusy: (503, "ai_busy"),
     providers.ProviderError: (502, "ai_unavailable"),

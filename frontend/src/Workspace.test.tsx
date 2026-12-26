@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import Workspace from './components/Workspace'
-import { ANSWER, OVERVIEW, READY } from './test-data'
+import { ANSWER, GUIDE, OVERVIEW, READY } from './test-data'
 import type { Answer, RepoStatus } from './types'
 
 const FILES: Record<string, string> = {
@@ -17,6 +17,10 @@ let filesOpened: string[]
 let update: () => Promise<Response>
 let updates: object[]
 let overview: () => Promise<Response>
+/** What the fake server does when asked to write a guide. */
+let write: () => Promise<Response>
+/** Whether it has one already. */
+let hasGuide: boolean
 
 beforeEach(() => {
   questions = []
@@ -25,6 +29,8 @@ beforeEach(() => {
   update = async () => Response.json({ ...READY, is_updating: true })
   answer = async () => Response.json(ANSWER)
   overview = async () => Response.json(OVERVIEW)
+  write = async () => Response.json(GUIDE)
+  hasGuide = false
   vi.stubGlobal('fetch', vi.fn(fakeServer))
   Element.prototype.scrollIntoView = vi.fn() // Missing in the test browser
 })
@@ -41,6 +47,10 @@ async function fakeServer(address: string, init?: RequestInit): Promise<Response
     return answer()
   }
   if (url.pathname.endsWith('/overview')) return overview()
+  if (url.pathname.endsWith('/guide')) {
+    if (init?.method === 'POST') return write()
+    return Response.json(hasGuide ? GUIDE : { ...GUIDE, guide: null })
+  }
   if (init?.method === 'POST') {
     updates.push(JSON.parse(String(init.body)))
     return update()
@@ -279,4 +289,62 @@ test('a new version gets a new overview', async () => {
   rerender(<Workspace status={{ ...READY, details }} onUpdating={() => {}} />)
 
   await screen.findByText('brand-new/')
+})
+
+test('a guide is written when someone asks, and leads to the code', async () => {
+  render(<Workspace status={READY} onUpdating={() => {}} />)
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Write the guide' }))
+  screen.getByText('Reading the most important files…')
+
+  await screen.findByText('Start here.')
+  screen.getByText(/can contain mistakes/)
+  const order = screen.getByRole('heading', { name: 'What to read first' }).nextElementSibling!
+  expect(order.tagName).toBe('OL')
+  expect(within(order as HTMLElement).getAllByRole('heading').map((h) => h.textContent)).toEqual([
+    'src/app/login.py',
+    'setup.py',
+  ])
+
+  fireEvent.click(screen.getByRole('button', { name: 'app/login.py:3' }))
+  await screen.findByLabelText('Line 3 of src/app/login.py')
+})
+
+test('a guide that is there already is shown at once', async () => {
+  hasGuide = true
+  render(<Workspace status={READY} onUpdating={() => {}} />)
+
+  await screen.findByText('It has one step.')
+  expect(screen.queryByRole('button', { name: 'Write the guide' })).toBeNull()
+})
+
+test('a guide that could not be written can be tried again', async () => {
+  write = async () => Response.json({ code: 'ai_busy', message: 'Busy.' }, { status: 503 })
+  render(<Workspace status={READY} onUpdating={() => {}} />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Write the guide' }))
+  await screen.findByText('Busy.')
+
+  write = async () => Response.json(GUIDE)
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+
+  await screen.findByText('It has one step.')
+  expect(screen.queryByText('Busy.')).toBeNull()
+})
+
+test('writing goes on when the repo becomes ready meanwhile', async () => {
+  let finish = () => {}
+  write = () => new Promise((resolve) => (finish = () => resolve(Response.json(GUIDE))))
+  const reading: RepoStatus = { ...READY, state: 'embedding', details: null }
+  const { rerender } = render(
+    <Workspace status={reading} onUpdating={() => {}}>
+      <p>Progress</p>
+    </Workspace>,
+  )
+  fireEvent.click(await screen.findByRole('button', { name: 'Write the guide' }))
+
+  rerender(<Workspace status={READY} onUpdating={() => {}} />)
+  screen.getByText('Reading the most important files…')
+  finish()
+
+  await screen.findByText('It has one step.')
 })
