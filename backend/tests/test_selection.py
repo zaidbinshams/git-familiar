@@ -1,7 +1,7 @@
 import pytest
 
 from core.ingest.errors import RepoTooLarge
-from core.ingest.selection import Kind, SourceFile, fit_to_limits, kind_of
+from core.ingest.selection import Kind, SourceFile, fit_to_limits, is_license, kind_of
 from core.settings import Limits
 
 
@@ -56,3 +56,20 @@ def test_nothing_is_left_out_when_everything_fits():
 def test_code_is_never_left_out(limits):
     with pytest.raises(RepoTooLarge):
         fit_to_limits(make_files("a.py", "b.py"), limits)
+
+
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [
+        ("LICENSE", True),
+        ("docs/LICENCE.md", True),
+        ("COPYING", True),
+        ("LICENSE-APACHE", True),
+        ("LICENSE.MIT.txt", True),
+        ("license.py", False),
+        ("license_check.go", False),
+        ("licenses.txt", False),
+    ],
+)
+def test_recognizes_license_texts(path, expected):
+    assert is_license(path) is expected

@@ -1,0 +1,3030 @@
+[
+  {
+    "repo": "expressjs/cors",
+    "commit": "5317ebe670db2aaebc1d496eb5d33493deefb3ed",
+    "results": [
+      {
+        "question": "Which status code does it send for a preflight request by default?",
+        "expected": "204, from optionsSuccessStatus in the defaults.",
+        "is_new": false,
+        "verdict": "right",
+        "rank": 3,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "By default, the middleware sends a status code of `204` for a preflight request.",
+              "citations": [
+                {
+                  "path": "lib/index.js",
+                  "start_line": 8,
+                  "end_line": 13
+                },
+                {
+                  "path": "lib/index.js",
+                  "start_line": 178,
+                  "end_line": 180
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "test/test.js",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": "test/issue-2.js",
+              "start_line": 1,
+              "end_line": 48
+            },
+            {
+              "path": "README.md",
+              "start_line": 216,
+              "end_line": 277
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 1,
+              "end_line": 115
+            },
+            {
+              "path": "HISTORY.md",
+              "start_line": 1,
+              "end_line": 64
+            },
+            {
+              "path": "README.md",
+              "start_line": 113,
+              "end_line": 219
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 112,
+              "end_line": 190
+            },
+            {
+              "path": ".github/workflows/codeql.yml",
+              "start_line": 1,
+              "end_line": 66
+            },
+            {
+              "path": ".github/workflows/scorecard.yml",
+              "start_line": 1,
+              "end_line": 73
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 116
+            }
+          ]
+        }
+      },
+      {
+        "question": "Which HTTP methods are allowed if I don't set any?",
+        "expected": "GET, HEAD, PUT, PATCH, POST and DELETE.",
+        "is_new": false,
+        "verdict": "right",
+        "rank": 3,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "If no HTTP methods are set, the default allowed methods are GET, HEAD, PUT, PATCH, POST, and DELETE.",
+              "citations": [
+                {
+                  "path": "lib/index.js",
+                  "start_line": 8,
+                  "end_line": 13
+                },
+                {
+                  "path": "README.md",
+                  "start_line": 240,
+                  "end_line": 246
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "test/issue-2.js",
+              "start_line": 1,
+              "end_line": 48
+            },
+            {
+              "path": "test/example-app.js",
+              "start_line": 1,
+              "end_line": 81
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 1,
+              "end_line": 115
+            },
+            {
+              "path": "test/test.js",
+              "start_line": 433,
+              "end_line": 539
+            },
+            {
+              "path": "README.md",
+              "start_line": 216,
+              "end_line": 277
+            },
+            {
+              "path": "README.md",
+              "start_line": 113,
+              "end_line": 219
+            },
+            {
+              "path": "LICENSE",
+              "start_line": 1,
+              "end_line": 22
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 112,
+              "end_line": 190
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 116
+            },
+            {
+              "path": ".github/workflows/ci.yml",
+              "start_line": 115,
+              "end_line": 220
+            }
+          ]
+        }
+      },
+      {
+        "question": "How can I allow several origins?",
+        "expected": "Set origin to an array. Its items can be strings or regular expressions.",
+        "is_new": false,
+        "verdict": "right",
+        "rank": 1,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "You can allow several origins by setting the `origin` option to an array containing valid origin strings or regular expressions.",
+              "citations": [
+                {
+                  "path": "README.md",
+                  "start_line": 227,
+                  "end_line": 227
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "lib/index.js",
+              "start_line": 1,
+              "end_line": 115
+            },
+            {
+              "path": "README.md",
+              "start_line": 113,
+              "end_line": 219
+            },
+            {
+              "path": "README.md",
+              "start_line": 216,
+              "end_line": 277
+            },
+            {
+              "path": "test/issue-2.js",
+              "start_line": 1,
+              "end_line": 48
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 116
+            },
+            {
+              "path": "test/test.js",
+              "start_line": 212,
+              "end_line": 329
+            },
+            {
+              "path": "HISTORY.md",
+              "start_line": 1,
+              "end_line": 64
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 112,
+              "end_line": 190
+            },
+            {
+              "path": ".github/workflows/ci.yml",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": ".github/workflows/ci.yml",
+              "start_line": 115,
+              "end_line": 220
+            }
+          ]
+        }
+      },
+      {
+        "question": "Which request headers are allowed if I don't set allowedHeaders?",
+        "expected": "The ones the browser asks for: it reflects Access-Control-Request-Headers.",
+        "is_new": false,
+        "verdict": "right",
+        "rank": 2,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "If `allowedHeaders` is not specified, it defaults to reflecting the headers specified in the request's `Access-Control-Request-Headers` header.",
+              "citations": [
+                {
+                  "path": "README.md",
+                  "start_line": 230,
+                  "end_line": 230
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "test/test.js",
+              "start_line": 433,
+              "end_line": 539
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 1,
+              "end_line": 115
+            },
+            {
+              "path": "README.md",
+              "start_line": 216,
+              "end_line": 277
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 116
+            },
+            {
+              "path": "README.md",
+              "start_line": 113,
+              "end_line": 219
+            },
+            {
+              "path": "HISTORY.md",
+              "start_line": 1,
+              "end_line": 64
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 112,
+              "end_line": 190
+            },
+            {
+              "path": ".github/workflows/ci.yml",
+              "start_line": 115,
+              "end_line": 220
+            },
+            {
+              "path": "test/test.js",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 187,
+              "end_line": 238
+            }
+          ]
+        }
+      },
+      {
+        "question": "How do I let my own handler finish a preflight request?",
+        "expected": "Set preflightContinue to true. Then it calls next() and doesn't end the response.",
+        "is_new": false,
+        "verdict": "right",
+        "rank": 1,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "To let your own handler finish a preflight request, you can set the `preflightContinue` configuration option to `true`.",
+              "citations": [
+                {
+                  "path": "README.md",
+                  "start_line": 234,
+                  "end_line": 234
+                },
+                {
+                  "path": "lib/index.js",
+                  "start_line": 173,
+                  "end_line": 175
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "README.md",
+              "start_line": 216,
+              "end_line": 277
+            },
+            {
+              "path": "test/issue-2.js",
+              "start_line": 1,
+              "end_line": 48
+            },
+            {
+              "path": "test/test.js",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": "README.md",
+              "start_line": 113,
+              "end_line": 219
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 112,
+              "end_line": 190
+            },
+            {
+              "path": "test/test.js",
+              "start_line": 433,
+              "end_line": 539
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 187,
+              "end_line": 238
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 1,
+              "end_line": 115
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 116
+            },
+            {
+              "path": "LICENSE",
+              "start_line": 1,
+              "end_line": 22
+            }
+          ]
+        }
+      },
+      {
+        "question": "How does it limit the number of requests per client?",
+        "expected": null,
+        "is_new": false,
+        "verdict": "wrong",
+        "rank": null,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "This package does not limit the number of requests per client, as it only sets CORS response headers to inform browsers whether JavaScript is allowed to read the response.",
+              "citations": [
+                {
+                  "path": "README.md",
+                  "start_line": 8,
+                  "end_line": 11
+                },
+                {
+                  "path": "README.md",
+                  "start_line": 250,
+                  "end_line": 252
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "test/test.js",
+              "start_line": 115,
+              "end_line": 215
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 116
+            },
+            {
+              "path": "README.md",
+              "start_line": 216,
+              "end_line": 277
+            },
+            {
+              "path": "LICENSE",
+              "start_line": 1,
+              "end_line": 22
+            },
+            {
+              "path": "test/issue-2.js",
+              "start_line": 1,
+              "end_line": 48
+            },
+            {
+              "path": "README.md",
+              "start_line": 113,
+              "end_line": 219
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 112,
+              "end_line": 190
+            },
+            {
+              "path": "test/test.js",
+              "start_line": 537,
+              "end_line": 633
+            },
+            {
+              "path": ".github/workflows/codeql.yml",
+              "start_line": 1,
+              "end_line": 66
+            },
+            {
+              "path": ".github/dependabot.yml",
+              "start_line": 1,
+              "end_line": 15
+            }
+          ]
+        }
+      },
+      {
+        "question": "How do I tell browsers how long they may cache a preflight answer?",
+        "expected": "Set maxAge, in seconds. It becomes the Access-Control-Max-Age header.",
+        "is_new": true,
+        "verdict": "right",
+        "rank": 3,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "You can configure the `Access-Control-Max-Age` CORS header by setting the `maxAge` option to an integer.",
+              "citations": [
+                {
+                  "path": "README.md",
+                  "start_line": 233,
+                  "end_line": 233
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "test/issue-2.js",
+              "start_line": 1,
+              "end_line": 48
+            },
+            {
+              "path": "HISTORY.md",
+              "start_line": 1,
+              "end_line": 64
+            },
+            {
+              "path": "README.md",
+              "start_line": 216,
+              "end_line": 277
+            },
+            {
+              "path": "README.md",
+              "start_line": 113,
+              "end_line": 219
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 112,
+              "end_line": 190
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 1,
+              "end_line": 115
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 116
+            },
+            {
+              "path": ".github/workflows/codeql.yml",
+              "start_line": 1,
+              "end_line": 66
+            },
+            {
+              "path": "LICENSE",
+              "start_line": 1,
+              "end_line": 22
+            },
+            {
+              "path": ".github/workflows/ci.yml",
+              "start_line": 1,
+              "end_line": 118
+            }
+          ]
+        }
+      },
+      {
+        "question": "What happens if I set origin to false?",
+        "expected": "CORS is turned off: it calls next() without setting any headers.",
+        "is_new": true,
+        "verdict": "right",
+        "rank": 4,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "Setting `origin` to `false` disables CORS by omitting the Access-Control-Allow-Origin header and other CORS response headers.",
+              "citations": [
+                {
+                  "path": "README.md",
+                  "start_line": 221,
+                  "end_line": 222
+                },
+                {
+                  "path": "test/test.js",
+                  "start_line": 231,
+                  "end_line": 235
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "test/test.js",
+              "start_line": 212,
+              "end_line": 329
+            },
+            {
+              "path": "test/issue-2.js",
+              "start_line": 1,
+              "end_line": 48
+            },
+            {
+              "path": "test/test.js",
+              "start_line": 115,
+              "end_line": 215
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 116
+            },
+            {
+              "path": "README.md",
+              "start_line": 216,
+              "end_line": 277
+            },
+            {
+              "path": "README.md",
+              "start_line": 113,
+              "end_line": 219
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 1,
+              "end_line": 115
+            },
+            {
+              "path": ".github/workflows/ci.yml",
+              "start_line": 115,
+              "end_line": 220
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 112,
+              "end_line": 190
+            },
+            {
+              "path": ".github/workflows/scorecard.yml",
+              "start_line": 1,
+              "end_line": 73
+            }
+          ]
+        }
+      },
+      {
+        "question": "Where does it store the origins it has blocked?",
+        "expected": null,
+        "is_new": true,
+        "verdict": "wrong",
+        "rank": null,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "This package does not store blocked origins because it does not block requests.",
+              "citations": [
+                {
+                  "path": "README.md",
+                  "start_line": 10,
+                  "end_line": 11
+                },
+                {
+                  "path": "README.md",
+                  "start_line": 250,
+                  "end_line": 252
+                }
+              ]
+            },
+            {
+              "text": "It is a middleware that only sets response headers to inform browsers whether they should allow reading the server's response.",
+              "citations": [
+                {
+                  "path": "README.md",
+                  "start_line": 8,
+                  "end_line": 11
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "HISTORY.md",
+              "start_line": 1,
+              "end_line": 64
+            },
+            {
+              "path": "test/test.js",
+              "start_line": 212,
+              "end_line": 329
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 116
+            },
+            {
+              "path": "README.md",
+              "start_line": 216,
+              "end_line": 277
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 1,
+              "end_line": 115
+            },
+            {
+              "path": "package.json",
+              "start_line": 1,
+              "end_line": 42
+            },
+            {
+              "path": "test/test.js",
+              "start_line": 115,
+              "end_line": 215
+            },
+            {
+              "path": "README.md",
+              "start_line": 113,
+              "end_line": 219
+            },
+            {
+              "path": ".github/workflows/codeql.yml",
+              "start_line": 1,
+              "end_line": 66
+            },
+            {
+              "path": "LICENSE",
+              "start_line": 1,
+              "end_line": 22
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 112,
+              "end_line": 190
+            },
+            {
+              "path": "test/test.js",
+              "start_line": 433,
+              "end_line": 539
+            },
+            {
+              "path": "lib/index.js",
+              "start_line": 187,
+              "end_line": 238
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "repo": "gorilla/mux",
+    "commit": "db9d1d0073d27a0a2d9a8c1bc52aa0af4374d265",
+    "results": [
+      {
+        "question": "What does the router answer when the path matches but the HTTP method doesn't?",
+        "expected": "Status 405, unless MethodNotAllowedHandler is set.",
+        "is_new": false,
+        "verdict": "right",
+        "rank": 5,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "When the path matches but the HTTP method does not, the router replies with an HTTP status code 405 (Method Not Allowed).",
+              "citations": [
+                {
+                  "path": "mux.go",
+                  "start_line": 669,
+                  "end_line": 672
+                },
+                {
+                  "path": "mux.go",
+                  "start_line": 674,
+                  "end_line": 676
+                }
+              ]
+            },
+            {
+              "text": "Users can provide a custom handler for these cases by setting the `MethodNotAllowedHandler` field on the `Router` or a subrouter.",
+              "citations": [
+                {
+                  "path": "mux.go",
+                  "start_line": 59,
+                  "end_line": 61
+                },
+                {
+                  "path": "mux_test.go",
+                  "start_line": 2903,
+                  "end_line": 2907
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "middleware_test.go",
+              "start_line": 465,
+              "end_line": 582
+            },
+            {
+              "path": "mux_test.go",
+              "start_line": 2884,
+              "end_line": 2982
+            },
+            {
+              "path": "mux_test.go",
+              "start_line": 2584,
+              "end_line": 2703
+            },
+            {
+              "path": "route.go",
+              "start_line": 116,
+              "end_line": 231
+            },
+            {
+              "path": "mux.go",
+              "start_line": 609,
+              "end_line": 676
+            },
+            {
+              "path": "route.go",
+              "start_line": 774,
+              "end_line": 828
+            },
+            {
+              "path": "route.go",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": "mux.go",
+              "start_line": 1,
+              "end_line": 110
+            },
+            {
+              "path": "route.go",
+              "start_line": 668,
+              "end_line": 777
+            },
+            {
+              "path": "README.md",
+              "start_line": 446,
+              "end_line": 557
+            }
+          ]
+        }
+      },
+      {
+        "question": "What does a path variable match if I don't give it a pattern?",
+        "expected": "[^/]+, so anything until the next slash.",
+        "is_new": false,
+        "verdict": "right",
+        "rank": 3,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "When a path variable does not explicitly provide a pattern, it matches anything until the next slash.",
+              "citations": [
+                {
+                  "path": "route.go",
+                  "start_line": 461,
+                  "end_line": 463
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "mux_test.go",
+              "start_line": 339,
+              "end_line": 453
+            },
+            {
+              "path": "mux_test.go",
+              "start_line": 1849,
+              "end_line": 1954
+            },
+            {
+              "path": "route.go",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": "mux_test.go",
+              "start_line": 2979,
+              "end_line": 3067
+            },
+            {
+              "path": "regexp.go",
+              "start_line": 333,
+              "end_line": 414
+            },
+            {
+              "path": "regexp.go",
+              "start_line": 1,
+              "end_line": 70
+            },
+            {
+              "path": "README.md",
+              "start_line": 336,
+              "end_line": 449
+            },
+            {
+              "path": "README.md",
+              "start_line": 662,
+              "end_line": 742
+            },
+            {
+              "path": "route.go",
+              "start_line": 444,
+              "end_line": 562
+            },
+            {
+              "path": "regexp.go",
+              "start_line": 162,
+              "end_line": 253
+            }
+          ]
+        }
+      },
+      {
+        "question": "What happens to a request whose path contains a double slash?",
+        "expected": "A 301 redirect to the cleaned path, unless SkipClean is on.",
+        "is_new": false,
+        "verdict": "right",
+        "rank": 5,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "By default, the router cleans paths to their canonical form, which eliminates double slashes and triggers a permanent redirect to the cleaned URL.",
+              "citations": [
+                {
+                  "path": "mux.go",
+                  "start_line": 189,
+                  "end_line": 199
+                }
+              ]
+            },
+            {
+              "text": "If `SkipClean` is set to true for a router, the path will not be cleaned and the double slash will remain in the request.",
+              "citations": [
+                {
+                  "path": "mux.go",
+                  "start_line": 266,
+                  "end_line": 277
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "mux_test.go",
+              "start_line": 2065,
+              "end_line": 2182
+            },
+            {
+              "path": "mux_test.go",
+              "start_line": 1951,
+              "end_line": 2068
+            },
+            {
+              "path": "mux_test.go",
+              "start_line": 1462,
+              "end_line": 1576
+            },
+            {
+              "path": "route.go",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": "mux.go",
+              "start_line": 518,
+              "end_line": 612
+            },
+            {
+              "path": "doc.go",
+              "start_line": 1,
+              "end_line": 119
+            },
+            {
+              "path": "mux.go",
+              "start_line": 293,
+              "end_line": 408
+            },
+            {
+              "path": "mux.go",
+              "start_line": 180,
+              "end_line": 296
+            },
+            {
+              "path": "regexp.go",
+              "start_line": 1,
+              "end_line": 70
+            },
+            {
+              "path": "mux.go",
+              "start_line": 1,
+              "end_line": 110
+            }
+          ]
+        }
+      },
+      {
+        "question": "In which order do middlewares run?",
+        "expected": "In the order they were added. Those of the router run before those of the route.",
+        "is_new": false,
+        "verdict": "right",
+        "rank": 4,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "Middlewares are executed in the order they are applied to the router or route.",
+              "citations": [
+                {
+                  "path": "middleware.go",
+                  "start_line": 23,
+                  "end_line": 23
+                },
+                {
+                  "path": "middleware.go",
+                  "start_line": 37,
+                  "end_line": 37
+                },
+                {
+                  "path": "README.md",
+                  "start_line": 511,
+                  "end_line": 511
+                }
+              ]
+            },
+            {
+              "text": "Route-specific middlewares are executed after the router middlewares but before the final route handler.",
+              "citations": [
+                {
+                  "path": "middleware.go",
+                  "start_line": 37,
+                  "end_line": 37
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "middleware_test.go",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": "middleware_test.go",
+              "start_line": 180,
+              "end_line": 252
+            },
+            {
+              "path": "middleware_test.go",
+              "start_line": 579,
+              "end_line": 677
+            },
+            {
+              "path": "middleware.go",
+              "start_line": 1,
+              "end_line": 90
+            },
+            {
+              "path": "doc.go",
+              "start_line": 223,
+              "end_line": 305
+            },
+            {
+              "path": "README.md",
+              "start_line": 446,
+              "end_line": 557
+            },
+            {
+              "path": "route.go",
+              "start_line": 116,
+              "end_line": 231
+            },
+            {
+              "path": "mux.go",
+              "start_line": 1,
+              "end_line": 110
+            },
+            {
+              "path": "README.md",
+              "start_line": 554,
+              "end_line": 664
+            },
+            {
+              "path": "route.go",
+              "start_line": 1,
+              "end_line": 118
+            }
+          ]
+        }
+      },
+      {
+        "question": "How does a handler get the values of the path variables?",
+        "expected": "From the map that mux.Vars(request) returns.",
+        "is_new": false,
+        "verdict": "right",
+        "rank": 1,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "A handler retrieves route variables by calling `mux.Vars(r)` with the request object.",
+              "citations": [
+                {
+                  "path": "doc.go",
+                  "start_line": 57,
+                  "end_line": 57
+                },
+                {
+                  "path": "README.md",
+                  "start_line": 76,
+                  "end_line": 76
+                }
+              ]
+            },
+            {
+              "text": "This function returns a map where the variable names defined in the route pattern serve as keys for the extracted values.",
+              "citations": [
+                {
+                  "path": "doc.go",
+                  "start_line": 54,
+                  "end_line": 58
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "README.md",
+              "start_line": 739,
+              "end_line": 812
+            },
+            {
+              "path": "regexp.go",
+              "start_line": 333,
+              "end_line": 414
+            },
+            {
+              "path": "example_route_vars_test.go",
+              "start_line": 1,
+              "end_line": 35
+            },
+            {
+              "path": "mux_test.go",
+              "start_line": 2979,
+              "end_line": 3067
+            },
+            {
+              "path": "mux.go",
+              "start_line": 518,
+              "end_line": 612
+            },
+            {
+              "path": "route.go",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": "doc.go",
+              "start_line": 223,
+              "end_line": 305
+            },
+            {
+              "path": "README.md",
+              "start_line": 220,
+              "end_line": 338
+            },
+            {
+              "path": "doc.go",
+              "start_line": 1,
+              "end_line": 119
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 118
+            }
+          ]
+        }
+      },
+      {
+        "question": "How does it cache responses?",
+        "expected": null,
+        "is_new": false,
+        "verdict": "wrong",
+        "rank": null,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "This repository does not implement response caching directly, but demonstrates how a custom cache can be used to reuse compiled regular expressions for route matching.",
+              "citations": [
+                {
+                  "path": "route_test.go",
+                  "start_line": 34,
+                  "end_line": 52
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "route_test.go",
+              "start_line": 65,
+              "end_line": 154
+            },
+            {
+              "path": "route_test.go",
+              "start_line": 1,
+              "end_line": 68
+            },
+            {
+              "path": "README.md",
+              "start_line": 662,
+              "end_line": 742
+            },
+            {
+              "path": "README.md",
+              "start_line": 116,
+              "end_line": 223
+            },
+            {
+              "path": ".gitignore",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "path": "route.go",
+              "start_line": 116,
+              "end_line": 231
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": "README.md",
+              "start_line": 446,
+              "end_line": 557
+            },
+            {
+              "path": "README.md",
+              "start_line": 220,
+              "end_line": 338
+            },
+            {
+              "path": "README.md",
+              "start_line": 554,
+              "end_line": 664
+            }
+          ]
+        }
+      },
+      {
+        "question": "What happens when StrictSlash is on and the trailing slash is missing?",
+        "expected": "A 301 redirect to the path with the slash.",
+        "is_new": true,
+        "verdict": "right",
+        "rank": 5,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "When `StrictSlash` is set to true and the path is defined with a trailing slash, requesting that path without the trailing slash will cause a 301 redirect to the path with the slash.",
+              "citations": [
+                {
+                  "path": "mux_test.go",
+                  "start_line": 1467,
+                  "end_line": 1481
+                },
+                {
+                  "path": "mux.go",
+                  "start_line": 242,
+                  "end_line": 247
+                }
+              ]
+            },
+            {
+              "text": "Conversely, if the path is defined without a trailing slash, requesting that path with a trailing slash will cause a 301 redirect to the version without the slash.",
+              "citations": [
+                {
+                  "path": "mux_test.go",
+                  "start_line": 1493,
+                  "end_line": 1501
+                },
+                {
+                  "path": "mux.go",
+                  "start_line": 242,
+                  "end_line": 247
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "mux_test.go",
+              "start_line": 1462,
+              "end_line": 1576
+            },
+            {
+              "path": "mux_test.go",
+              "start_line": 2065,
+              "end_line": 2182
+            },
+            {
+              "path": "old_test.go",
+              "start_line": 585,
+              "end_line": 651
+            },
+            {
+              "path": "route.go",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": "regexp.go",
+              "start_line": 1,
+              "end_line": 70
+            },
+            {
+              "path": "route.go",
+              "start_line": 116,
+              "end_line": 231
+            },
+            {
+              "path": "mux.go",
+              "start_line": 180,
+              "end_line": 296
+            },
+            {
+              "path": "mux.go",
+              "start_line": 1,
+              "end_line": 110
+            },
+            {
+              "path": "mux.go",
+              "start_line": 518,
+              "end_line": 612
+            },
+            {
+              "path": "route.go",
+              "start_line": 342,
+              "end_line": 447
+            }
+          ]
+        }
+      },
+      {
+        "question": "How can I build the URL of a route that has a name?",
+        "expected": "Get the route with Get(name), then call URL() with pairs of names and values.",
+        "is_new": true,
+        "verdict": "right",
+        "rank": 2,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "To build a URL for a named route, retrieve the route using `Get()` on the router and call the `URL()` method.",
+              "citations": [
+                {
+                  "path": "README.md",
+                  "start_line": 307,
+                  "end_line": 310
+                }
+              ]
+            },
+            {
+              "text": "The `URL()` method accepts a sequence of key/value pairs for all variables defined in the route.",
+              "citations": [
+                {
+                  "path": "route.go",
+                  "start_line": 606,
+                  "end_line": 606
+                },
+                {
+                  "path": "README.md",
+                  "start_line": 307,
+                  "end_line": 307
+                }
+              ]
+            },
+            {
+              "text": "All variables defined in the route are required, and their values must conform to the corresponding patterns.",
+              "citations": [
+                {
+                  "path": "route.go",
+                  "start_line": 604,
+                  "end_line": 605
+                }
+              ]
+            },
+            {
+              "text": "Alternatively, you can build only the host or path part of a URL by using the `URLHost()` or `URLPath()` methods, respectively.",
+              "citations": [
+                {
+                  "path": "doc.go",
+                  "start_line": 218,
+                  "end_line": 219
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "example_route_vars_test.go",
+              "start_line": 1,
+              "end_line": 35
+            },
+            {
+              "path": "README.md",
+              "start_line": 336,
+              "end_line": 449
+            },
+            {
+              "path": "route.go",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": "route.go",
+              "start_line": 559,
+              "end_line": 671
+            },
+            {
+              "path": "doc.go",
+              "start_line": 116,
+              "end_line": 226
+            },
+            {
+              "path": "old_test.go",
+              "start_line": 585,
+              "end_line": 651
+            },
+            {
+              "path": "route.go",
+              "start_line": 116,
+              "end_line": 231
+            },
+            {
+              "path": "route.go",
+              "start_line": 444,
+              "end_line": 562
+            },
+            {
+              "path": "README.md",
+              "start_line": 220,
+              "end_line": 338
+            },
+            {
+              "path": "regexp.go",
+              "start_line": 1,
+              "end_line": 70
+            }
+          ]
+        }
+      },
+      {
+        "question": "How does it encrypt cookies?",
+        "expected": null,
+        "is_new": true,
+        "verdict": "correctly refused",
+        "rank": null,
+        "answer": {
+          "status": "not_found",
+          "claims": [],
+          "searched": [
+            {
+              "path": "LICENSE",
+              "start_line": 1,
+              "end_line": 27
+            },
+            {
+              "path": "example_authentication_middleware_test.go",
+              "start_line": 1,
+              "end_line": 46
+            },
+            {
+              "path": "README.md",
+              "start_line": 554,
+              "end_line": 664
+            },
+            {
+              "path": "doc.go",
+              "start_line": 1,
+              "end_line": 119
+            },
+            {
+              "path": "doc.go",
+              "start_line": 223,
+              "end_line": 305
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": "route.go",
+              "start_line": 116,
+              "end_line": 231
+            },
+            {
+              "path": "README.md",
+              "start_line": 446,
+              "end_line": 557
+            },
+            {
+              "path": "README.md",
+              "start_line": 220,
+              "end_line": 338
+            },
+            {
+              "path": "mux.go",
+              "start_line": 1,
+              "end_line": 110
+            },
+            {
+              "path": "middleware.go",
+              "start_line": 1,
+              "end_line": 90
+            },
+            {
+              "path": "mux.go",
+              "start_line": 405,
+              "end_line": 520
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "repo": "zaidbinshams/delete-your-github",
+    "commit": "3fa14c95bdd84fbee6848a564c9624d2afed5dc6",
+    "results": [
+      {
+        "question": "How much does each category count toward the overall score?",
+        "expected": "First impression 20, README quality 25, project depth 25, consistency 15, tech signal 15.",
+        "is_new": false,
+        "verdict": "right",
+        "rank": 1,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "Each category has a weight that determines how it counts toward the overall score, with `first_impression` weighted at 20, `readme_quality` at 25, `project_depth` at 25, `consistency` at 15, and `tech_signal` at 15.",
+              "citations": [
+                {
+                  "path": "backend/app/scoring.py",
+                  "start_line": 36,
+                  "end_line": 44
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "backend/app/scoring.py",
+              "start_line": 293,
+              "end_line": 336
+            },
+            {
+              "path": "frontend/src/components/ScoreBoard.tsx",
+              "start_line": 1,
+              "end_line": 63
+            },
+            {
+              "path": "frontend/src/index.css",
+              "start_line": 455,
+              "end_line": 573
+            },
+            {
+              "path": "backend/app/scoring.py",
+              "start_line": 1,
+              "end_line": 90
+            },
+            {
+              "path": "backend/tests/test_scoring.py",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": "backend/app/scoring.py",
+              "start_line": 183,
+              "end_line": 295
+            },
+            {
+              "path": "frontend/src/index.css",
+              "start_line": 343,
+              "end_line": 458
+            },
+            {
+              "path": "backend/tests/test_scoring.py",
+              "start_line": 117,
+              "end_line": 181
+            },
+            {
+              "path": "backend/app/facts.py",
+              "start_line": 1,
+              "end_line": 95
+            },
+            {
+              "path": "frontend/src/components/ResultView.test.tsx",
+              "start_line": 1,
+              "end_line": 118
+            }
+          ]
+        }
+      },
+      {
+        "question": "How long is a saved review reused?",
+        "expected": "24 hours, unless the visitor asks for a new one.",
+        "is_new": false,
+        "verdict": "right",
+        "rank": 1,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "A saved review is reused for 24 hours.",
+              "citations": [
+                {
+                  "path": "backend/app/reviewer.py",
+                  "start_line": 18,
+                  "end_line": 18
+                },
+                {
+                  "path": "backend/app/reviewer.py",
+                  "start_line": 32,
+                  "end_line": 33
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "backend/app/reviewer.py",
+              "start_line": 1,
+              "end_line": 91
+            },
+            {
+              "path": "backend/tests/test_reviewer.py",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": "frontend/src/components/ReroastBar.tsx",
+              "start_line": 1,
+              "end_line": 23
+            },
+            {
+              "path": "frontend/src/App.test.tsx",
+              "start_line": 213,
+              "end_line": 267
+            },
+            {
+              "path": "backend/tests/test_reviewer.py",
+              "start_line": 117,
+              "end_line": 198
+            },
+            {
+              "path": "backend/app/signals.py",
+              "start_line": 319,
+              "end_line": 326
+            },
+            {
+              "path": "frontend/src/pages/SharedPage.tsx",
+              "start_line": 1,
+              "end_line": 70
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 119
+            },
+            {
+              "path": "docs/deploy.md",
+              "start_line": 1,
+              "end_line": 119
+            },
+            {
+              "path": "README.md",
+              "start_line": 116,
+              "end_line": 123
+            }
+          ]
+        }
+      },
+      {
+        "question": "What happens when too much of a roast fails validation?",
+        "expected": "Gemini gets one retry with the reasons. Ready-made fixes fill what is still missing.",
+        "is_new": false,
+        "verdict": "partly right",
+        "rank": 4,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "When too little of a roast survives validation, a retry attempt is triggered if any section falls below its minimum threshold.",
+              "citations": [
+                {
+                  "path": "backend/app/roaster.py",
+                  "start_line": 26,
+                  "end_line": 31
+                },
+                {
+                  "path": "backend/app/roaster.py",
+                  "start_line": 45,
+                  "end_line": 51
+                }
+              ]
+            },
+            {
+              "text": "If the roast has no usable roast content left after the retry process, a `GeminiError` with the message `The AI gave no usable answer. Try again in a minute.` is raised.",
+              "citations": [
+                {
+                  "path": "backend/app/roaster.py",
+                  "start_line": 39,
+                  "end_line": 40
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "backend/app/validator.py",
+              "start_line": 1,
+              "end_line": 109
+            },
+            {
+              "path": "backend/tests/test_roaster.py",
+              "start_line": 113,
+              "end_line": 220
+            },
+            {
+              "path": "backend/tests/test_validator.py",
+              "start_line": 200,
+              "end_line": 268
+            },
+            {
+              "path": "backend/app/roaster.py",
+              "start_line": 1,
+              "end_line": 66
+            },
+            {
+              "path": "backend/tests/test_validator.py",
+              "start_line": 1,
+              "end_line": 99
+            },
+            {
+              "path": "backend/app/validator.py",
+              "start_line": 107,
+              "end_line": 224
+            },
+            {
+              "path": "backend/app/models.py",
+              "start_line": 191,
+              "end_line": 279
+            },
+            {
+              "path": "backend/app/fallback_fixes.py",
+              "start_line": 1,
+              "end_line": 90
+            },
+            {
+              "path": "backend/app/gemini.py",
+              "start_line": 1,
+              "end_line": 104
+            },
+            {
+              "path": "frontend/src/api.ts",
+              "start_line": 1,
+              "end_line": 68
+            }
+          ]
+        }
+      },
+      {
+        "question": "What does a visitor from Germany get?",
+        "expected": "Status 451 with the code region_blocked, without contacting the backend.",
+        "is_new": false,
+        "verdict": "right",
+        "rank": 1,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "A visitor from Germany gets turned away with a 451 response because Google's terms for the free Gemini tier do not allow the EEA, Switzerland, or the UK.",
+              "citations": [
+                {
+                  "path": "frontend/functions/api/[[path]].ts",
+                  "start_line": 20,
+                  "end_line": 23
+                },
+                {
+                  "path": "frontend/functions/api/[[path]].ts",
+                  "start_line": 38,
+                  "end_line": 45
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "frontend/functions/api/[[path]].ts",
+              "start_line": 1,
+              "end_line": 70
+            },
+            {
+              "path": "frontend/src/proxy.test.ts",
+              "start_line": 1,
+              "end_line": 74
+            },
+            {
+              "path": "frontend/src/index.css",
+              "start_line": 1,
+              "end_line": 117
+            },
+            {
+              "path": "backend/app/main.py",
+              "start_line": 114,
+              "end_line": 228
+            },
+            {
+              "path": "frontend/index.html",
+              "start_line": 1,
+              "end_line": 17
+            },
+            {
+              "path": "frontend/src/App.test.tsx",
+              "start_line": 213,
+              "end_line": 267
+            },
+            {
+              "path": "frontend/src/index.css",
+              "start_line": 343,
+              "end_line": 458
+            },
+            {
+              "path": "backend/tests/test_reviewer.py",
+              "start_line": 117,
+              "end_line": 198
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 119
+            },
+            {
+              "path": "backend/app/rate_limit.py",
+              "start_line": 1,
+              "end_line": 59
+            }
+          ]
+        }
+      },
+      {
+        "question": "How many new roasts can one visitor ask for?",
+        "expected": "10 per hour.",
+        "is_new": false,
+        "verdict": "right",
+        "rank": 9,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "By default, a visitor can ask for 10 new roasts per hour.",
+              "citations": [
+                {
+                  "path": "backend/.env.example",
+                  "start_line": 21,
+                  "end_line": 22
+                },
+                {
+                  "path": "README.md",
+                  "start_line": 71,
+                  "end_line": 71
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "backend/app/rate_limit.py",
+              "start_line": 1,
+              "end_line": 59
+            },
+            {
+              "path": "backend/tests/test_reviewer.py",
+              "start_line": 117,
+              "end_line": 198
+            },
+            {
+              "path": "backend/app/main.py",
+              "start_line": 114,
+              "end_line": 228
+            },
+            {
+              "path": "frontend/functions/api/[[path]].ts",
+              "start_line": 1,
+              "end_line": 70
+            },
+            {
+              "path": "backend/app/gemini.py",
+              "start_line": 1,
+              "end_line": 104
+            },
+            {
+              "path": "backend/tests/test_reviewer.py",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": "frontend/src/components/PrivacyNote.tsx",
+              "start_line": 1,
+              "end_line": 37
+            },
+            {
+              "path": "frontend/src/App.test.tsx",
+              "start_line": 213,
+              "end_line": 267
+            },
+            {
+              "path": "backend/.env.example",
+              "start_line": 1,
+              "end_line": 25
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 119
+            }
+          ]
+        }
+      },
+      {
+        "question": "How does it review GitLab profiles?",
+        "expected": null,
+        "is_new": false,
+        "verdict": "correctly refused",
+        "rank": null,
+        "answer": {
+          "status": "not_found",
+          "claims": [],
+          "searched": [
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 119
+            },
+            {
+              "path": "README.md",
+              "start_line": 116,
+              "end_line": 123
+            },
+            {
+              "path": "frontend/src/components/PrivacyNote.tsx",
+              "start_line": 1,
+              "end_line": 37
+            },
+            {
+              "path": "backend/app/reviewer.py",
+              "start_line": 1,
+              "end_line": 91
+            },
+            {
+              "path": "backend/app/prompt.py",
+              "start_line": 1,
+              "end_line": 97
+            },
+            {
+              "path": "backend/scripts/roast_profile.py",
+              "start_line": 1,
+              "end_line": 56
+            },
+            {
+              "path": "backend/app/main.py",
+              "start_line": 114,
+              "end_line": 228
+            },
+            {
+              "path": "backend/app/fallback_fixes.py",
+              "start_line": 1,
+              "end_line": 90
+            },
+            {
+              "path": "backend/app/models.py",
+              "start_line": 1,
+              "end_line": 88
+            },
+            {
+              "path": "frontend/src/App.test.tsx",
+              "start_line": 1,
+              "end_line": 115
+            },
+            {
+              "path": "backend/app/main.py",
+              "start_line": 1,
+              "end_line": 116
+            },
+            {
+              "path": "backend/app/github_client.py",
+              "start_line": 1,
+              "end_line": 106
+            },
+            {
+              "path": "backend/tests/test_github_client.py",
+              "start_line": 106,
+              "end_line": 220
+            },
+            {
+              "path": "backend/scripts/fetch_profile.py",
+              "start_line": 1,
+              "end_line": 28
+            },
+            {
+              "path": "backend/app/github_client.py",
+              "start_line": 104,
+              "end_line": 216
+            },
+            {
+              "path": "backend/tests/test_reviewer.py",
+              "start_line": 1,
+              "end_line": 118
+            }
+          ]
+        }
+      },
+      {
+        "question": "How many repos are analyzed in depth when a GitHub token is set, and how many without?",
+        "expected": "10 with a token, 5 without.",
+        "is_new": true,
+        "verdict": "right",
+        "rank": 8,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "When a GitHub token is set, up to 10 repositories are analyzed in depth.",
+              "citations": [
+                {
+                  "path": "backend/app/config.py",
+                  "start_line": 42,
+                  "end_line": 42
+                },
+                {
+                  "path": "backend/app/github_client.py",
+                  "start_line": 122,
+                  "end_line": 124
+                }
+              ]
+            },
+            {
+              "text": "Without a token, up to 5 repositories are analyzed in depth.",
+              "citations": [
+                {
+                  "path": "backend/app/config.py",
+                  "start_line": 43,
+                  "end_line": 43
+                },
+                {
+                  "path": "backend/app/github_client.py",
+                  "start_line": 122,
+                  "end_line": 124
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "backend/app/models.py",
+              "start_line": 86,
+              "end_line": 193
+            },
+            {
+              "path": "backend/app/signals.py",
+              "start_line": 1,
+              "end_line": 99
+            },
+            {
+              "path": "backend/app/signals.py",
+              "start_line": 99,
+              "end_line": 206
+            },
+            {
+              "path": "backend/app/facts.py",
+              "start_line": 93,
+              "end_line": 210
+            },
+            {
+              "path": "backend/tests/test_github_client.py",
+              "start_line": 334,
+              "end_line": 345
+            },
+            {
+              "path": "backend/app/github_client.py",
+              "start_line": 1,
+              "end_line": 106
+            },
+            {
+              "path": "backend/app/scoring.py",
+              "start_line": 88,
+              "end_line": 185
+            },
+            {
+              "path": "backend/app/config.py",
+              "start_line": 1,
+              "end_line": 46
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 119
+            },
+            {
+              "path": "backend/app/github_client.py",
+              "start_line": 104,
+              "end_line": 216
+            }
+          ]
+        }
+      },
+      {
+        "question": "How are IPv6 visitors counted for the rate limit?",
+        "expected": "By their /64 network, so one home or phone counts as one visitor.",
+        "is_new": true,
+        "verdict": "right",
+        "rank": 1,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "Because a single home or phone has a huge range of IPv6 addresses, they are counted as one visitor by using a /64 network range.",
+              "citations": [
+                {
+                  "path": "backend/app/rate_limit.py",
+                  "start_line": 52,
+                  "end_line": 59
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "backend/app/rate_limit.py",
+              "start_line": 1,
+              "end_line": 59
+            },
+            {
+              "path": "backend/tests/test_rate_limit.py",
+              "start_line": 1,
+              "end_line": 85
+            },
+            {
+              "path": "frontend/functions/api/[[path]].ts",
+              "start_line": 1,
+              "end_line": 70
+            },
+            {
+              "path": "backend/tests/test_reviewer.py",
+              "start_line": 117,
+              "end_line": 198
+            },
+            {
+              "path": "frontend/src/components/PrivacyNote.tsx",
+              "start_line": 1,
+              "end_line": 37
+            },
+            {
+              "path": "frontend/src/proxy.test.ts",
+              "start_line": 1,
+              "end_line": 74
+            },
+            {
+              "path": "backend/app/main.py",
+              "start_line": 114,
+              "end_line": 228
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 119
+            },
+            {
+              "path": "backend/.env.example",
+              "start_line": 1,
+              "end_line": 25
+            },
+            {
+              "path": "backend/app/main.py",
+              "start_line": 1,
+              "end_line": 116
+            }
+          ]
+        }
+      },
+      {
+        "question": "How does it send the finished review by email?",
+        "expected": null,
+        "is_new": true,
+        "verdict": "correctly refused",
+        "rank": null,
+        "answer": {
+          "status": "not_found",
+          "claims": [],
+          "searched": [
+            {
+              "path": "frontend/src/components/ResultView.test.tsx",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": "backend/app/reviewer.py",
+              "start_line": 1,
+              "end_line": 91
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 119
+            },
+            {
+              "path": "backend/app/main.py",
+              "start_line": 114,
+              "end_line": 228
+            },
+            {
+              "path": "frontend/src/components/ShareBar.tsx",
+              "start_line": 1,
+              "end_line": 33
+            },
+            {
+              "path": "frontend/src/components/PrivacyNote.tsx",
+              "start_line": 1,
+              "end_line": 37
+            },
+            {
+              "path": "frontend/src/components/ScoreBoard.tsx",
+              "start_line": 1,
+              "end_line": 63
+            },
+            {
+              "path": "frontend/src/App.test.tsx",
+              "start_line": 1,
+              "end_line": 115
+            },
+            {
+              "path": "backend/app/gemini.py",
+              "start_line": 1,
+              "end_line": 104
+            },
+            {
+              "path": "README.md",
+              "start_line": 116,
+              "end_line": 123
+            },
+            {
+              "path": "backend/app/main.py",
+              "start_line": 1,
+              "end_line": 116
+            },
+            {
+              "path": "frontend/index.html",
+              "start_line": 1,
+              "end_line": 17
+            },
+            {
+              "path": "backend/app/config.py",
+              "start_line": 1,
+              "end_line": 46
+            },
+            {
+              "path": "frontend/.env.example",
+              "start_line": 1,
+              "end_line": 7
+            },
+            {
+              "path": "backend/tests/test_facts.py",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": "backend/scripts/fetch_profile.py",
+              "start_line": 1,
+              "end_line": 28
+            },
+            {
+              "path": "backend/scripts/delete_roasts.py",
+              "start_line": 1,
+              "end_line": 23
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "repo": "pallets/flask",
+    "commit": "49943b5a94413a530761350f04e896f76e8d620e",
+    "results": [
+      {
+        "question": "Which hash function signs the session cookie by default?",
+        "expected": "SHA-1, with HMAC.",
+        "is_new": false,
+        "verdict": "right",
+        "rank": 1,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "The default hash function used to sign the session cookie is `sha1`, accessed via `_lazy_sha1`.",
+              "citations": [
+                {
+                  "path": "src/flask/sessions.py",
+                  "start_line": 292,
+                  "end_line": 293
+                },
+                {
+                  "path": "src/flask/sessions.py",
+                  "start_line": 276,
+                  "end_line": 281
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "src/flask/sessions.py",
+              "start_line": 279,
+              "end_line": 385
+            },
+            {
+              "path": "src/flask/sessions.py",
+              "start_line": 210,
+              "end_line": 281
+            },
+            {
+              "path": "src/flask/sessions.py",
+              "start_line": 1,
+              "end_line": 97
+            },
+            {
+              "path": "tests/test_basic.py",
+              "start_line": 310,
+              "end_line": 422
+            },
+            {
+              "path": "docs/config.rst",
+              "start_line": 218,
+              "end_line": 318
+            },
+            {
+              "path": "tests/test_basic.py",
+              "start_line": 497,
+              "end_line": 601
+            },
+            {
+              "path": "docs/config.rst",
+              "start_line": 109,
+              "end_line": 220
+            },
+            {
+              "path": "docs/tutorial/views.rst",
+              "start_line": 113,
+              "end_line": 220
+            },
+            {
+              "path": "docs/web-security.rst",
+              "start_line": 223,
+              "end_line": 316
+            },
+            {
+              "path": "docs/quickstart.rst",
+              "start_line": 680,
+              "end_line": 797
+            }
+          ]
+        }
+      },
+      {
+        "question": "How does the flask command find my app if I don't name it?",
+        "expected": "It looks for app or application, then for the only Flask instance, then for create_app or make_app.",
+        "is_new": false,
+        "verdict": "right",
+        "rank": 1,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "If you do not specify an application name, the `flask` command will automatically import \"app\" or \"wsgi\" modules to detect your application.",
+              "citations": [
+                {
+                  "path": "docs/cli.rst",
+                  "start_line": 24,
+                  "end_line": 27
+                },
+                {
+                  "path": "docs/cli.rst",
+                  "start_line": 54,
+                  "end_line": 56
+                }
+              ]
+            },
+            {
+              "text": "Within the imported module, it searches for an application instance named `app` or `application`, or any other object that is a `Flask` instance.",
+              "citations": [
+                {
+                  "path": "src/flask/cli.py",
+                  "start_line": 48,
+                  "end_line": 55
+                },
+                {
+                  "path": "docs/cli.rst",
+                  "start_line": 58,
+                  "end_line": 59
+                }
+              ]
+            },
+            {
+              "text": "If no application instance is found, it looks for factory functions named `create_app` or `make_app` that return a `Flask` instance.",
+              "citations": [
+                {
+                  "path": "src/flask/cli.py",
+                  "start_line": 66,
+                  "end_line": 75
+                },
+                {
+                  "path": "docs/cli.rst",
+                  "start_line": 60,
+                  "end_line": 61
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "src/flask/cli.py",
+              "start_line": 1,
+              "end_line": 117
+            },
+            {
+              "path": "src/flask/cli.py",
+              "start_line": 115,
+              "end_line": 232
+            },
+            {
+              "path": "src/flask/cli.py",
+              "start_line": 230,
+              "end_line": 290
+            },
+            {
+              "path": "docs/cli.rst",
+              "start_line": 1,
+              "end_line": 116
+            },
+            {
+              "path": "tests/test_cli.py",
+              "start_line": 1,
+              "end_line": 117
+            },
+            {
+              "path": "src/flask/__main__.py",
+              "start_line": 1,
+              "end_line": 3
+            },
+            {
+              "path": "src/flask/app.py",
+              "start_line": 1,
+              "end_line": 105
+            },
+            {
+              "path": "docs/cli.rst",
+              "start_line": 451,
+              "end_line": 556
+            },
+            {
+              "path": "src/flask/cli.py",
+              "start_line": 990,
+              "end_line": 1106
+            },
+            {
+              "path": "docs/patterns/sqlalchemy.rst",
+              "start_line": 1,
+              "end_line": 119
+            }
+          ]
+        }
+      },
+      {
+        "question": "What happens if a view function returns a list?",
+        "expected": "It becomes a JSON response.",
+        "is_new": false,
+        "verdict": "right",
+        "rank": 3,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "If a view function returns a list, it is converted to a JSON response.",
+              "citations": [
+                {
+                  "path": "src/flask/app.py",
+                  "start_line": 1286,
+                  "end_line": 1287
+                },
+                {
+                  "path": "docs/quickstart.rst",
+                  "start_line": 640,
+                  "end_line": 641
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "tests/test_basic.py",
+              "start_line": 1233,
+              "end_line": 1343
+            },
+            {
+              "path": "docs/patterns/javascript.rst",
+              "start_line": 230,
+              "end_line": 261
+            },
+            {
+              "path": "src/flask/app.py",
+              "start_line": 1262,
+              "end_line": 1354
+            },
+            {
+              "path": "src/flask/app.py",
+              "start_line": 1351,
+              "end_line": 1469
+            },
+            {
+              "path": "docs/quickstart.rst",
+              "start_line": 567,
+              "end_line": 682
+            },
+            {
+              "path": "tests/test_basic.py",
+              "start_line": 1124,
+              "end_line": 1235
+            },
+            {
+              "path": "docs/patterns/viewdecorators.rst",
+              "start_line": 103,
+              "end_line": 171
+            },
+            {
+              "path": "src/flask/views.py",
+              "start_line": 1,
+              "end_line": 83
+            },
+            {
+              "path": "docs/views.rst",
+              "start_line": 104,
+              "end_line": 217
+            },
+            {
+              "path": "docs/patterns/deferredcallbacks.rst",
+              "start_line": 1,
+              "end_line": 44
+            }
+          ]
+        }
+      },
+      {
+        "question": "What happens if a view function returns None?",
+        "expected": "A TypeError: the view did not return a valid response.",
+        "is_new": false,
+        "verdict": "wrong",
+        "rank": 1,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "If a view function returns None or ends without a return statement, Flask considers it an invalid response and raises an error.",
+              "citations": [
+                {
+                  "path": "src/flask/app.py",
+                  "start_line": 1351,
+                  "end_line": 1354
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "src/flask/app.py",
+              "start_line": 1351,
+              "end_line": 1469
+            },
+            {
+              "path": "docs/quickstart.rst",
+              "start_line": 567,
+              "end_line": 682
+            },
+            {
+              "path": "tests/test_basic.py",
+              "start_line": 1124,
+              "end_line": 1235
+            },
+            {
+              "path": "docs/quickstart.rst",
+              "start_line": 680,
+              "end_line": 797
+            },
+            {
+              "path": "docs/errorhandling.rst",
+              "start_line": 226,
+              "end_line": 337
+            },
+            {
+              "path": "tests/test_helpers.py",
+              "start_line": 205,
+              "end_line": 299
+            },
+            {
+              "path": "src/flask/app.py",
+              "start_line": 988,
+              "end_line": 1106
+            },
+            {
+              "path": "docs/patterns/deferredcallbacks.rst",
+              "start_line": 1,
+              "end_line": 44
+            },
+            {
+              "path": "docs/lifecycle.rst",
+              "start_line": 1,
+              "end_line": 117
+            },
+            {
+              "path": "src/flask/sansio/scaffold.py",
+              "start_line": 462,
+              "end_line": 564
+            }
+          ]
+        }
+      },
+      {
+        "question": "How long does a permanent session last by default?",
+        "expected": "31 days.",
+        "is_new": false,
+        "verdict": "right",
+        "rank": 3,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "A permanent session lasts for 31 days by default, which makes it survive for roughly one month.",
+              "citations": [
+                {
+                  "path": "src/flask/sansio/app.py",
+                  "start_line": 216,
+                  "end_line": 222
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "src/flask/sessions.py",
+              "start_line": 279,
+              "end_line": 385
+            },
+            {
+              "path": "tests/test_config.py",
+              "start_line": 212,
+              "end_line": 250
+            },
+            {
+              "path": "docs/config.rst",
+              "start_line": 218,
+              "end_line": 318
+            },
+            {
+              "path": "src/flask/sessions.py",
+              "start_line": 1,
+              "end_line": 97
+            },
+            {
+              "path": "src/flask/sessions.py",
+              "start_line": 210,
+              "end_line": 281
+            },
+            {
+              "path": "tests/test_basic.py",
+              "start_line": 420,
+              "end_line": 499
+            },
+            {
+              "path": "docs/web-security.rst",
+              "start_line": 223,
+              "end_line": 316
+            },
+            {
+              "path": "docs/config.rst",
+              "start_line": 109,
+              "end_line": 220
+            },
+            {
+              "path": "src/flask/sansio/app.py",
+              "start_line": 116,
+              "end_line": 231
+            },
+            {
+              "path": "docs/api.rst",
+              "start_line": 112,
+              "end_line": 229
+            }
+          ]
+        }
+      },
+      {
+        "question": "How does Flask compress responses with gzip?",
+        "expected": null,
+        "is_new": false,
+        "verdict": "correctly refused",
+        "rank": null,
+        "answer": {
+          "status": "not_found",
+          "claims": [],
+          "searched": [
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 53
+            },
+            {
+              "path": "src/flask/app.py",
+              "start_line": 1,
+              "end_line": 105
+            },
+            {
+              "path": "docs/design.rst",
+              "start_line": 114,
+              "end_line": 229
+            },
+            {
+              "path": "docs/quickstart.rst",
+              "start_line": 567,
+              "end_line": 682
+            },
+            {
+              "path": "docs/patterns/streaming.rst",
+              "start_line": 1,
+              "end_line": 100
+            },
+            {
+              "path": "docs/quickstart.rst",
+              "start_line": 794,
+              "end_line": 858
+            },
+            {
+              "path": "docs/quickstart.rst",
+              "start_line": 680,
+              "end_line": 797
+            },
+            {
+              "path": "docs/patterns/fileuploads.rst",
+              "start_line": 117,
+              "end_line": 182
+            },
+            {
+              "path": "docs/web-security.rst",
+              "start_line": 113,
+              "end_line": 226
+            },
+            {
+              "path": "docs/quickstart.rst",
+              "start_line": 458,
+              "end_line": 570
+            },
+            {
+              "path": "src/flask/helpers.py",
+              "start_line": 146,
+              "end_line": 251
+            },
+            {
+              "path": "src/flask/helpers.py",
+              "start_line": 1,
+              "end_line": 60
+            },
+            {
+              "path": "src/flask/__init__.py",
+              "start_line": 1,
+              "end_line": 39
+            },
+            {
+              "path": "tests/test_helpers.py",
+              "start_line": 296,
+              "end_line": 377
+            },
+            {
+              "path": "src/flask/app.py",
+              "start_line": 1574,
+              "end_line": 1686
+            },
+            {
+              "path": "docs/lifecycle.rst",
+              "start_line": 1,
+              "end_line": 117
+            },
+            {
+              "path": "docs/patterns/appdispatch.rst",
+              "start_line": 1,
+              "end_line": 110
+            }
+          ]
+        }
+      },
+      {
+        "question": "On which port does flask run listen by default?",
+        "expected": "5000.",
+        "is_new": true,
+        "verdict": "right",
+        "rank": 6,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "Flask listens on port `5000` by default when running the development server.",
+              "citations": [
+                {
+                  "path": "src/flask/app.py",
+                  "start_line": 743,
+                  "end_line": 748
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "docs/server.rst",
+              "start_line": 1,
+              "end_line": 115
+            },
+            {
+              "path": "docs/quickstart.rst",
+              "start_line": 1,
+              "end_line": 119
+            },
+            {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 53
+            },
+            {
+              "path": "docs/quickstart.rst",
+              "start_line": 116,
+              "end_line": 232
+            },
+            {
+              "path": "docs/deploying/uwsgi.rst",
+              "start_line": 1,
+              "end_line": 116
+            },
+            {
+              "path": "src/flask/app.py",
+              "start_line": 696,
+              "end_line": 764
+            },
+            {
+              "path": "docs/deploying/waitress.rst",
+              "start_line": 1,
+              "end_line": 75
+            },
+            {
+              "path": "src/flask/app.py",
+              "start_line": 590,
+              "end_line": 698
+            },
+            {
+              "path": "tests/test_basic.py",
+              "start_line": 1888,
+              "end_line": 1974
+            },
+            {
+              "path": "docs/deploying/gunicorn.rst",
+              "start_line": 1,
+              "end_line": 116
+            }
+          ]
+        }
+      },
+      {
+        "question": "What is the default limit for the memory that a form field may use?",
+        "expected": "500,000 bytes, from MAX_FORM_MEMORY_SIZE.",
+        "is_new": true,
+        "verdict": "right",
+        "rank": 1,
+        "answer": {
+          "status": "answered",
+          "claims": [
+            {
+              "text": "The maximum size in bytes any non-file form field may be in a `multipart/form-data` body defaults to `500_000` bytes.",
+              "citations": [
+                {
+                  "path": "docs/config.rst",
+                  "start_line": 338,
+                  "end_line": 351
+                },
+                {
+                  "path": "src/flask/wrappers.py",
+                  "start_line": 93,
+                  "end_line": 100
+                }
+              ]
+            }
+          ],
+          "searched": [
+            {
+              "path": "src/flask/wrappers.py",
+              "start_line": 115,
+              "end_line": 219
+            },
+            {
+              "path": "docs/config.rst",
+              "start_line": 316,
+              "end_line": 423
+            },
+            {
+              "path": "docs/config.rst",
+              "start_line": 218,
+              "end_line": 318
+            },
+            {
+              "path": "src/flask/wrappers.py",
+              "start_line": 1,
+              "end_line": 117
+            },
+            {
+              "path": "docs/web-security.rst",
+              "start_line": 1,
+              "end_line": 116
+            },
+            {
+              "path": "docs/config.rst",
+              "start_line": 109,
+              "end_line": 220
+            },
+            {
+              "path": "docs/quickstart.rst",
+              "start_line": 458,
+              "end_line": 570
+            },
+            {
+              "path": "docs/patterns/fileuploads.rst",
+              "start_line": 117,
+              "end_line": 182
+            },
+            {
+              "path": "docs/config.rst",
+              "start_line": 647,
+              "end_line": 763
+            },
+            {
+              "path": "docs/patterns/wtforms.rst",
+              "start_line": 1,
+              "end_line": 106
+            }
+          ]
+        }
+      },
+      {
+        "question": "How does Flask create database migrations?",
+        "expected": null,
+        "is_new": true,
+        "verdict": "correctly refused",
+        "rank": null,
+        "answer": {
+          "status": "not_found",
+          "claims": [],
+          "searched": [
+            {
+              "path": "docs/tutorial/database.rst",
+              "start_line": 1,
+              "end_line": 118
+            },
+            {
+              "path": "docs/tutorial/factory.rst",
+              "start_line": 1,
+              "end_line": 113
+            },
+            {
+              "path": "examples/tutorial/flaskr/schema.sql",
+              "start_line": 1,
+              "end_line": 20
+            },
+            {
+              "path": "docs/design.rst",
+              "start_line": 114,
+              "end_line": 229
+            },
+            {
+              "path": "docs/tutorial/database.rst",
+              "start_line": 115,
+              "end_line": 219
+            },
+            {
+              "path": "examples/tutorial/flaskr/db.py",
+              "start_line": 1,
+              "end_line": 56
+            },
+            {
+              "path": "docs/patterns/sqlalchemy.rst",
+              "start_line": 1,
+              "end_line": 119
+            },
+            {
+              "path": "docs/patterns/sqlite3.rst",
+              "start_line": 1,
+              "end_line": 112
+            },
+            {
+              "path": "docs/patterns/sqlite3.rst",
+              "start_line": 109,
+              "end_line": 147
+            },
+            {
+              "path": "docs/config.rst",
+              "start_line": 647,
+              "end_line": 763
+            },
+            {
+              "path": "docs/tutorial/views.rst",
+              "start_line": 113,
+              "end_line": 220
+            },
+            {
+              "path": "docs/tutorial/layout.rst",
+              "start_line": 1,
+              "end_line": 105
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

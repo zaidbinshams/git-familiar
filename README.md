@@ -3,6 +3,8 @@
 Paste a public GitHub repo and get to know its code: an onboarding map, plus a chat whose answers
 point to the exact files and lines.
 
+**[Try it live](https://gitfamiliar.pages.dev)**
+
 > **In progress.** You can paste a repo, watch it being read and ask questions about it. Every claim in an
 > answer links to the exact lines behind it. Still to come: the onboarding map.
 
@@ -103,13 +105,28 @@ To see only which code is closest to a question, without an answer:
 
 ## How it avoids making things up
 
+- The code is searched by meaning and by keywords, so that Gemini gets the parts that matter.
 - Gemini only sees code that was found in the repo, and is told to say so if that doesn't answer the
   question.
 - Plain code then checks every claim. Its citations must point to lines that Gemini was given, and
   every name in `backticks` must appear in that code. Anything else is not shown.
 - If nothing passes, the search is reworded and tried once more. After that, the answer is "not found".
 
-These checks prove that a citation is real, not that the lines support the claim.
+These checks prove that a citation is real, not that the lines support the claim. That was measured
+instead.
+
+## How good are the answers?
+
+36 questions about four real repos, with expected answers looked up in the code first:
+
+| | Questions | Good answers |
+| --- | --- | --- |
+| The repo has the answer | 28 | 26 right |
+| The repo has no answer | 8 | 5 correctly refused |
+
+The 5 misses were incomplete, or said "it doesn't do that" instead of "not found". None of the 44 claims
+was false, and for 41 of them the cited lines show everything the claim says.
+[Every question, the method and what changed because of it](docs/evaluation.md)
 
 ## Tests
 

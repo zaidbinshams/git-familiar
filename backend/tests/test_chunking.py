@@ -124,3 +124,12 @@ def test_nothing_is_lost_and_every_line_number_is_right(
         covered.update(range(chunk.start_line, chunk.end_line + 1))
     with_text = {number for number, line in enumerate(lines, start=1) if line.strip()}
     assert with_text <= covered
+
+
+def test_only_the_top_of_a_license_is_searched():
+    text = "\n".join(f"line {n}" for n in range(1, 700))
+
+    [chunk] = split_file(SourceFile("LICENSE", text, len(text)), ChunkSize())
+
+    assert chunk.start_line == 1
+    assert len(split_file(SourceFile("a.py", text, len(text)), ChunkSize())) > 5

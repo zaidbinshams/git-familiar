@@ -11,7 +11,7 @@ from core.settings import Limits
         ("web/Node_Modules/react/index.js", SkipReason.DEPENDENCY),
         ("vendor/lib/a.go", SkipReason.DEPENDENCY),
         ("packages/app/dist/index.js", SkipReason.BUILD_OUTPUT),
-        ("build/index.html", SkipReason.BUILD_OUTPUT),
+        ("out/index.html", SkipReason.BUILD_OUTPUT),
         ("package-lock.json", SkipReason.LOCKFILE),
         ("backend/poetry.lock", SkipReason.LOCKFILE),
         ("go.sum", SkipReason.LOCKFILE),
@@ -34,7 +34,8 @@ def test_skips_junk(path, reason):
         "Dockerfile",
         "package.json",
         ".github/workflows/ci.yml",
-        "src/build/compiler.ts",  # Real code, although the folder is called build
+        "build/build-validation.js",  # Real code, although the folder is called build
+        "src/out/printer.ts",
         "src/vendor.py",  # A file, not a folder
         "src/lock.py",
     ],

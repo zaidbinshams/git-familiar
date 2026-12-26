@@ -28,7 +28,7 @@ async def main(url: str, question: str) -> None:
     index = ChunkIndex(storage.load_vectors(saved.id))
     vector = await embedder.embed_question(question)
 
-    for result in index.search(vector, count=5):
+    for result in index.search(question, vector, count=5):
         chunk = result.stored.chunk
         print(f"{result.score:.3f}  {chunk.path}:{chunk.start_line}-{chunk.end_line}")
         print(f"       {chunk.text.strip().splitlines()[0][:90]}")

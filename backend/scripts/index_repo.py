@@ -2,7 +2,7 @@
 
     .venv/bin/python -m scripts.index_repo https://github.com/owner/name
 
-Uses the real Gemini API: one of about 1,000 free requests a day for every chunk. You
+Uses the real Gemini API: one of 1,000 free requests a day for every chunk. You
 can stop it with Ctrl+C. The next run goes on where it stopped.
 """
 

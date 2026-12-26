@@ -30,8 +30,9 @@ BUILD_FOLDERS = {
     "dist", "coverage", "__pycache__", ".next", ".nuxt", ".svelte-kit", ".gradle",
 }
 
-# Skipped only at the top. Deeper down, a folder such as src/build is often real code.
-TOP_BUILD_FOLDERS = {"build", "out", "target"}
+# Skipped only at the top. Deeper down, such a folder is often real code. "build" is not
+# listed, because many repos keep their build scripts there. Output is usually minified.
+TOP_BUILD_FOLDERS = {"out", "target"}
 
 LOCKFILES = {
     "package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "bun.lockb",

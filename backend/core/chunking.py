@@ -8,7 +8,7 @@ sections in nearly all of them.
 import math
 from dataclasses import dataclass
 
-from core.ingest.selection import SourceFile
+from core.ingest.selection import SourceFile, is_license
 from core.languages import language_of
 from core.settings import ChunkSize
 
@@ -32,7 +32,8 @@ def split_lines(text: str) -> list[str]:
 
 
 def split_file(file: SourceFile, size: ChunkSize) -> list[Chunk]:
-    """Split a file into chunks, in order. Only blank lines can be missing."""
+    """Split a file into chunks, in order. Only blank lines can be missing, and
+    the rest of a license."""
     language = language_of(file.path)
     lines = split_lines(file.text)
     chunks = []
@@ -59,7 +60,9 @@ def split_file(file: SourceFile, size: ChunkSize) -> list[Chunk]:
         has_room = _find_end(lines, shared_start, size) > end
         start = shared_start if has_room else end
 
-    return chunks
+    # The top says which license it is. The rest is the same in thousands of repos, costs
+    # quota, and only gets in the way of finding code.
+    return chunks[:1] if is_license(file.path) else chunks
 
 
 def _find_end(lines: list[str], start: int, size: ChunkSize) -> int:

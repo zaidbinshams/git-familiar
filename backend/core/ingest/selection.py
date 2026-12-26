@@ -33,6 +33,16 @@ TEST_FOLDERS = {"test", "tests", "__tests__", "spec", "specs", "e2e"}
 TEST_NAME = re.compile(r"(test_.+|conftest|.+[._](test|spec))\.[a-z]+")
 CHANGELOG_NAME = re.compile(r"(changelog|changes|history|release[-_]?notes)(\.[a-z]+)?")
 
+# LICENSE, LICENSE.txt, COPYING, LICENSE-APACHE, but not license.py
+LICENSE_NAME = re.compile(
+    r"((un)?licen[sc]e|copying)([-_.](mit|apache|bsd|[al]?gpl|mpl|isc|cc)[\w.-]*)?"
+    r"(\.(txt|md|rst))?"
+)
+
+
+def is_license(path: str) -> bool:
+    return LICENSE_NAME.fullmatch(PurePosixPath(path.lower()).name) is not None
+
 
 def kind_of(path: str) -> Kind:
     file = PurePosixPath(path.lower())

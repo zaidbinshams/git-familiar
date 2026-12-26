@@ -36,8 +36,8 @@ class Settings(BaseSettings):
     new_repos_per_hour: int = 5
     questions_per_hour: int = 30
 
-    # For all visitors together. Gemini's free tier reportedly allows about 1,000 texts a
-    # day, and every question needs one or two of them.
+    # For all visitors together. Gemini's free tier allows 1,000 texts a day, and every
+    # question needs one or two of them.
     max_chunks_per_day: int = 800
 
     # A saved repo is reused at least this long before someone can look for new code.

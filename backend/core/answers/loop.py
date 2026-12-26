@@ -89,7 +89,9 @@ class Answerer:
 
     async def _search(self, state: State) -> dict:
         vector = await self._embedder.embed_question(state["search_text"])
-        results = state["index"].search(vector, PASSAGES_PER_SEARCH)
+        results = state["index"].search(
+            state["search_text"], vector, PASSAGES_PER_SEARCH
+        )
         passages = list(state["passages"])
         for result in results:
             if result.stored.chunk not in passages:

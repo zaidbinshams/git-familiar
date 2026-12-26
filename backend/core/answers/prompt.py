@@ -21,10 +21,16 @@ Rules:
   project, and never guess. Names, defaults and behavior must be visible in the code.
 - If the passages don't answer the question, set "found" to false and leave "claims"
   empty. That is a good answer. Do the same if the question is not about this repository.
+- Do the same if the repository doesn't have what the question is about. Don't explain
+  that it is missing, and don't describe something similar instead. The only exception is
+  a passage that says so in plain words.
 - If they answer only a part, answer that part and leave out the rest.
 - Otherwise set "found" to true and answer in one to five "claims". Together they read as
   one short explanation. Each claim is one or two plain sentences about one thing. The
   first one answers the question directly.
+- Be specific. If the passages show the number, default, status code or error that the
+  question is about, write it down. It is not enough to say that there is one, or which
+  setting holds it. If the outcome depends on something, say what happens in each case.
 - Every claim needs at least one citation: the "passage" id, and the "start_line" and
   "end_line" that show it. Cite the smallest range that proves the claim, usually 1 to 20
   lines. Never cite a line that is not in that passage.
