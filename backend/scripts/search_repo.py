@@ -20,10 +20,9 @@ from core.storage import StorageError
 
 async def main(url: str, question: str) -> None:
     storage = open_storage(settings)
-    saved = storage.find_repo(parse_repo_url(url))
     embedder = create_embedder(settings)
-    is_usable = saved and saved.is_ready and saved.embedding_model == embedder.model
-    if not is_usable:
+    saved = storage.find_repo(parse_repo_url(url), embedder.model)
+    if not (saved and saved.is_ready):
         sys.exit("Index this repo first, with scripts.index_repo.")
 
     index = ChunkIndex(storage.load_vectors(saved.id))

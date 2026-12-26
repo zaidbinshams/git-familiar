@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Limits:
-    """How large a repo may be.
+    """How much work a repo may cause.
 
     The defaults keep one repo within Render's free memory and Gemini's free quota.
     """
@@ -35,6 +35,10 @@ class Limits:
     # A larger file is skipped, and the rest of the repo is still used. Files this
     # long are usually generated.
     max_file_bytes: int = 200_000
+
+    # Chunks to embed per day, for all repos together. None means no limit. Questions use
+    # the same daily quota, so a public website should keep a part of it free for them.
+    max_chunks_per_day: int | None = None
 
 
 @dataclass(frozen=True)

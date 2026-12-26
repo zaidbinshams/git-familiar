@@ -21,7 +21,7 @@ interface Props {
   owner: string
   name: string
   open: Citation | null
-  onOpen: (citation: Citation) => void
+  onOpen: (citation: Citation, commit: string) => void
 }
 
 export default function Chat({ owner, name, open, onOpen }: Props) {

@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from core.chunking import Chunk
 from core.ingest.collector import RepoFiles
@@ -29,7 +30,7 @@ CREATE TABLE IF NOT EXISTS repos (
     name            TEXT NOT NULL COLLATE NOCASE,
     commit_id       TEXT NOT NULL,
     embedding_model TEXT NOT NULL,  -- vectors of different models can't be compared
-    created_at      TEXT NOT NULL,  -- UTC, ISO 8601
+    created_at      TEXT NOT NULL,  -- when it was last downloaded: UTC, ISO 8601
     skipped         TEXT NOT NULL,  -- JSON: reason -> number of files
     is_complete     INTEGER NOT NULL DEFAULT 0  -- 1 once all files and chunks are saved
 )
@@ -58,6 +59,12 @@ CREATE TABLE IF NOT EXISTS vectors (
     vector   BLOB NOT NULL
 )
 """,
+    """
+CREATE TABLE IF NOT EXISTS embedded_per_day (
+    day    TEXT PRIMARY KEY,
+    chunks INTEGER NOT NULL
+)
+""",
     "CREATE INDEX IF NOT EXISTS repos_by_name ON repos (owner, name)",
     "CREATE INDEX IF NOT EXISTS chunks_by_repo ON chunks (repo_id)",
 )
@@ -65,6 +72,9 @@ CREATE TABLE IF NOT EXISTS vectors (
 # Turso needs one web request per command, so each command inserts many rows.
 MAX_ROWS_PER_INSERT = 100
 MAX_CHARACTERS_PER_INSERT = 500_000
+
+# Gemini's daily limits start again at midnight in California.
+QUOTA_TIME_ZONE = ZoneInfo("America/Los_Angeles")
 
 
 class StorageError(Exception):
@@ -77,7 +87,7 @@ class StoredRepo:
     repo: RepoName
     commit: str
     embedding_model: str
-    created_at: datetime
+    downloaded_at: datetime
     skipped: dict[str, int]  # Reason -> number of files
     file_count: int
     chunk_count: int
@@ -128,11 +138,13 @@ class Storage:
         chunks: list[Chunk],
         embedding_model: str,
     ) -> StoredRepo:
-        """Save a repo without vectors, in place of an older version of it.
+        """Save a new version of a repo.
 
-        The older version stays until everything is saved. If this is interrupted,
-        nothing changes for readers.
+        Chunks that didn't change keep their vector, so only the others have to be
+        embedded. If this is interrupted, nothing changes for readers. An older version
+        that is ready stays in use until `delete_older_versions` is called.
         """
+        in_use = self.find_repo(repo, embedding_model)
         with self._open() as db:
             repo_id = db.execute(
                 "INSERT INTO repos"
@@ -158,38 +170,63 @@ class Storage:
                 [(repo_id, c.path, c.start_line, c.end_line, c.text) for c in chunks],
             )
             # From here on it is all or nothing.
-            _delete_other_versions(db, repo, keep_id=repo_id)
+            _copy_vectors(db, repo, embedding_model, repo_id)
+            keep = [repo_id, in_use.id] if in_use and in_use.is_ready else [repo_id]
+            _delete_versions(db, repo, keep)
             db.execute("UPDATE repos SET is_complete = 1 WHERE id = ?", (repo_id,))
 
-        saved = self.find_repo(repo)
+        saved = self.find_newest(repo, embedding_model)
         if saved is None:
             raise StorageError("The repo was not saved.")
         return saved
 
-    def find_repo(self, repo: RepoName) -> StoredRepo | None:
-        """Upper and lower case don't matter, as on GitHub."""
+    def find_repo(self, repo: RepoName, embedding_model: str) -> StoredRepo | None:
+        """The version to use: the newest one that is ready, or else the newest one.
+
+        Upper and lower case don't matter, as on GitHub. Vectors of another model can't
+        be searched, so those versions are left out.
+        """
+        versions = self._find_versions(repo, embedding_model)
+        ready = (version for version in versions if version.is_ready)
+        return next(ready, versions[0] if versions else None)
+
+    def find_newest(self, repo: RepoName, embedding_model: str) -> StoredRepo | None:
+        """The version to work on. It may not be ready yet."""
+        versions = self._find_versions(repo, embedding_model)
+        return versions[0] if versions else None
+
+    def _find_versions(self, repo: RepoName, embedding_model: str) -> list[StoredRepo]:
+        """Newest first. There are two while a repo is being updated."""
         with self._open() as db:
-            row = db.execute(
+            rows = db.execute(
                 "SELECT id, owner, name, commit_id, embedding_model, created_at, skipped,"
                 " (SELECT count(*) FROM files WHERE repo_id = repos.id),"
                 " (SELECT count(*) FROM chunks WHERE repo_id = repos.id),"
                 " (SELECT count(*) FROM chunks JOIN vectors ON chunk_id = chunks.id"
                 "  WHERE repo_id = repos.id)"
-                " FROM repos WHERE owner = ? AND name = ? AND is_complete = 1",
-                (repo.owner, repo.name),
-            ).fetchone()
-        if row is None:
-            return None
-        repo_id, owner, name, commit, model, created_at, skipped, *counts = row
-        return StoredRepo(
-            repo_id,
-            RepoName(owner, name),
-            commit,
-            model,
-            datetime.fromisoformat(created_at),
-            json.loads(skipped),
-            *counts,
-        )
+                " FROM repos WHERE owner = ? AND name = ? AND embedding_model = ?"
+                " AND is_complete = 1 ORDER BY id DESC",
+                (repo.owner, repo.name, embedding_model),
+            ).fetchall()
+        return [_to_repo(*row) for row in rows]
+
+    def delete_older_versions(self, saved: StoredRepo) -> None:
+        """Call this once the new version is ready."""
+        with self._open() as db:
+            _delete_versions(db, saved.repo, keep_ids=[saved.id])
+
+    def delete_repo(self, repo: RepoName) -> None:
+        """Remove everything that is saved about a repo."""
+        with self._open() as db:
+            _delete_versions(db, repo, keep_ids=[])
+
+    def mark_downloaded(self, repo_id: int) -> None:
+        """Note that this version was still the newest one just now."""
+        with self._open() as db:
+            db.execute(
+                "UPDATE repos SET created_at = ? WHERE id = ?",
+                (datetime.now(UTC).isoformat(), repo_id),
+            )
 
     def chunks_without_vector(self, repo_id: int, limit: int) -> list[StoredChunk]:
         """The next chunks to embed, in order. Empty once the repo is ready."""
@@ -203,9 +240,21 @@ class Storage:
         return [_to_chunk(*row) for row in rows]
 
     def save_vectors(self, vectors: dict[int, bytes]) -> None:
-        """Save vectors by the id of their chunk."""
+        """Save new vectors by the id of their chunk, and count them for today."""
         with self._open() as db:
+            db.execute(
+                "INSERT INTO embedded_per_day VALUES (?, ?)"
+                " ON CONFLICT (day) DO UPDATE SET chunks = chunks + excluded.chunks",
+                (_today(), len(vectors)),
+            )
             _insert(db, "vectors (chunk_id, vector)", list(vectors.items()))
+
+    def count_embedded_today(self) -> int:
+        with self._open() as db:
+            row = db.execute(
+                "SELECT chunks FROM embedded_per_day WHERE day = ?", (_today(),)
+            ).fetchone()
+        return row[0] if row else 0
 
     def load_vectors(self, repo_id: int) -> list[tuple[StoredChunk, bytes]]:
         """Every chunk that has a vector, together with it, in order."""
@@ -238,6 +287,31 @@ class Storage:
                 db.commit()
         except self._error as error:
             raise StorageError("Saved repos are not available right now.") from error
+
+
+def _today() -> str:
+    return datetime.now(QUOTA_TIME_ZONE).date().isoformat()
+
+
+def _to_repo(
+    repo_id: int,
+    owner: str,
+    name: str,
+    commit: str,
+    embedding_model: str,
+    downloaded_at: str,
+    skipped: str,
+    *counts: int,
+) -> StoredRepo:
+    return StoredRepo(
+        repo_id,
+        RepoName(owner, name),
+        commit,
+        embedding_model,
+        datetime.fromisoformat(downloaded_at),
+        json.loads(skipped),
+        *counts,
+    )
 
 
 def _to_chunk(
@@ -278,15 +352,35 @@ def _batches(rows: Iterable[tuple]) -> Iterator[list[tuple]]:
         yield batch
 
 
-def _delete_other_versions(db: Any, repo: RepoName, keep_id: int) -> None:
-    """Remove older versions, and what an interrupted save left behind."""
-    others = "SELECT id FROM repos WHERE owner = ? AND name = ? AND id <> ?"
-    values = (repo.owner, repo.name, keep_id)
+def _copy_vectors(db: Any, repo: RepoName, embedding_model: str, new_id: int) -> None:
+    """Reuse the vectors of chunks that are in an older version too.
+
+    A vector is made from the path and the text of a chunk, so it stays right when the
+    chunk only moved to other lines.
+    """
+    db.execute(
+        "INSERT INTO vectors (chunk_id, vector)"
+        " SELECT new.id, min(vector) FROM chunks AS new"
+        " JOIN chunks AS old ON old.path = new.path AND old.text = new.text"
+        " JOIN vectors ON chunk_id = old.id"
+        " WHERE new.repo_id = ? AND old.repo_id IN"
+        " (SELECT id FROM repos WHERE owner = ? AND name = ?"
+        "  AND embedding_model = ? AND id <> ?)"
+        " GROUP BY new.id",
+        (new_id, repo.owner, repo.name, embedding_model, new_id),
+    )
+
+
+def _delete_versions(db: Any, repo: RepoName, keep_ids: list[int]) -> None:
+    """Remove versions of a repo, and what an interrupted save left behind."""
+    marks = ", ".join("?" * len(keep_ids))
+    ids = f"SELECT id FROM repos WHERE owner = ? AND name = ? AND id NOT IN ({marks})"
+    values = (repo.owner, repo.name, *keep_ids)
     db.execute(
         "DELETE FROM vectors WHERE chunk_id IN"
-        f" (SELECT id FROM chunks WHERE repo_id IN ({others}))",
+        f" (SELECT id FROM chunks WHERE repo_id IN ({ids}))",
         values,
     )
-    db.execute(f"DELETE FROM chunks WHERE repo_id IN ({others})", values)
-    db.execute(f"DELETE FROM files WHERE repo_id IN ({others})", values)
-    db.execute(f"DELETE FROM repos WHERE id IN ({others})", values)
+    db.execute(f"DELETE FROM chunks WHERE repo_id IN ({ids})", values)
+    db.execute(f"DELETE FROM files WHERE repo_id IN ({ids})", values)
+    db.execute(f"DELETE FROM repos WHERE id IN ({ids})", values)

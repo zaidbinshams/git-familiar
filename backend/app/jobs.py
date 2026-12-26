@@ -10,19 +10,22 @@ from dataclasses import dataclass
 
 from app.errors import describe
 from app.models import ErrorResponse, RepoState
-from core.indexing import Progress
+from core.indexing import Progress, Report
 from core.ingest.github import RepoName
+from core.storage import StoredRepo
 
 # Finished jobs are remembered for their error, and for the new name of renamed repos.
 MAX_FINISHED_JOBS = 100
 
-# Does the work: (repo, report progress).
-Index = Callable[[RepoName, Callable[[Progress], None]], Awaitable[None]]
+# The two parts of the work. Preparing takes seconds, embedding takes minutes.
+Prepare = Callable[[RepoName, bool, Report], Awaitable[StoredRepo]]
+Embed = Callable[[StoredRepo, Report], Awaitable[None]]
 
 
 @dataclass
 class Job:
     repo: RepoName
+    is_update: bool = False  # An older version is ready and stays usable
     state: RepoState = RepoState.QUEUED
     chunks_done: int = 0
     chunks_total: int = 0
@@ -40,21 +43,25 @@ class Job:
 
 
 class IndexingJobs:
-    def __init__(self, index: Index):
-        self._index = index
+    def __init__(self, prepare: Prepare, embed: Embed):
+        self._prepare = prepare
+        self._embed = embed
         self._jobs: dict[str, Job] = {}  # By the name the visitor used, oldest first
         self._tasks: set[asyncio.Task] = set()
+        # One download at a time, because it needs much memory. It doesn't wait for repos
+        # that are being embedded, so a wrong name or a too large repo is reported soon.
+        self._download_turn = asyncio.Lock()
         # One repo at a time: all of them share the same Gemini quota, so doing several
         # at once would only make each of them slower. Waiting jobs keep their order.
-        self._turn = asyncio.Lock()
+        self._embed_turn = asyncio.Lock()
 
-    def start(self, repo: RepoName) -> Job:
+    def start(self, repo: RepoName, is_update: bool = False) -> Job:
         """Start indexing a repo, or return the job that is already doing it."""
         job = self.find(repo)
         if job and job.is_active:
             return job
 
-        job = Job(repo)
+        job = Job(repo, is_update)
         self._forget_old_jobs()
         # Removed first, so that a new attempt goes to the end of the queue.
         self._jobs.pop(_key(repo), None)
@@ -87,13 +94,17 @@ class IndexingJobs:
         await asyncio.gather(*tasks, return_exceptions=True)
 
     async def _run(self, job: Job) -> None:
-        async with self._turn:
-            try:
-                await self._index(job.repo, job.update)
-                job.state = RepoState.READY
-            except Exception as error:
-                _, job.error = describe(error)
-                job.state = RepoState.FAILED
+        try:
+            async with self._download_turn:
+                saved = await self._prepare(job.repo, job.is_update, job.update)
+            job.repo = saved.repo
+            job.state = RepoState.QUEUED
+            async with self._embed_turn:
+                await self._embed(saved, job.update)
+            job.state = RepoState.READY
+        except Exception as error:
+            _, job.error = describe(error)
+            job.state = RepoState.FAILED
 
     def _forget_old_jobs(self) -> None:
         finished = [key for key, job in self._jobs.items() if not job.is_active]

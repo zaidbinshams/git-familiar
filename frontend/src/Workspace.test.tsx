@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import Workspace from './components/Workspace'
 import { ANSWER, READY } from './test-data'
-import type { Answer } from './types'
+import type { Answer, RepoStatus } from './types'
 
 const FILES: Record<string, string> = {
   'src/app/login.py': 'import x\ndef sign_in():\n    check()\n\n',
@@ -13,10 +13,15 @@ const FILES: Record<string, string> = {
 let answer: () => Promise<Response>
 let questions: string[]
 let filesOpened: string[]
+/** What the fake server does when asked for an update. */
+let update: () => Promise<Response>
+let updates: object[]
 
 beforeEach(() => {
   questions = []
   filesOpened = []
+  updates = []
+  update = async () => Response.json({ ...READY, is_updating: true })
   answer = async () => Response.json(ANSWER)
   vi.stubGlobal('fetch', vi.fn(fakeServer))
   Element.prototype.scrollIntoView = vi.fn() // Missing in the test browser
@@ -33,7 +38,14 @@ async function fakeServer(address: string, init?: RequestInit): Promise<Response
     questions.push(JSON.parse(String(init?.body)).question)
     return answer()
   }
+  if (init?.method === 'POST') {
+    updates.push(JSON.parse(String(init.body)))
+    return update()
+  }
   const path = url.searchParams.get('path')!
+  if (url.searchParams.get('commit') !== ANSWER.commit) {
+    return Response.json({ code: 'repo_updated', message: 'Lines may have moved.' }, { status: 409 })
+  }
   filesOpened.push(path)
   if (path in FILES) return Response.json({ path, language: 'Python', text: FILES[path] })
   return Response.json({ code: 'file_not_read', message: 'Not among the files.' }, { status: 404 })
@@ -46,7 +58,7 @@ function ask(question: string) {
 }
 
 test('answers a question, claim by claim', async () => {
-  render(<Workspace status={READY} />)
+  render(<Workspace status={READY} onUpdating={() => {}} />)
 
   ask('  Where is login? ')
 
@@ -60,7 +72,7 @@ test('answers a question, claim by claim', async () => {
 })
 
 test('an example can be asked with one click', async () => {
-  render(<Workspace status={READY} />)
+  render(<Workspace status={READY} onUpdating={() => {}} />)
 
   fireEvent.click(screen.getByRole('button', { name: 'How is data saved?' }))
 
@@ -70,7 +82,7 @@ test('an example can be asked with one click', async () => {
 })
 
 test('a citation opens the file with exactly the cited lines highlighted', async () => {
-  render(<Workspace status={READY} />)
+  render(<Workspace status={READY} onUpdating={() => {}} />)
   ask('Where is login?')
   const citation = await screen.findByRole('button', { name: 'app/login.py:2–3' })
 
@@ -89,7 +101,7 @@ test('a citation opens the file with exactly the cited lines highlighted', async
 })
 
 test('another citation replaces the file, and closing leads back', async () => {
-  render(<Workspace status={READY} />)
+  render(<Workspace status={READY} onUpdating={() => {}} />)
   ask('Where is login?')
   fireEvent.click(await screen.findByRole('button', { name: 'app/login.py:2–3' }))
   await screen.findByText('def sign_in():')
@@ -112,7 +124,7 @@ test.each([
   ['not_verified', /couldn't back it up/],
 ] as const)('says so when the status is %s', async (status, text) => {
   answer = async () => Response.json({ ...ANSWER, status, claims: [] } satisfies Answer)
-  render(<Workspace status={READY} />)
+  render(<Workspace status={READY} onUpdating={() => {}} />)
 
   ask('Where are the payments?')
 
@@ -124,7 +136,7 @@ test.each([
 test('a failed question can be tried again', async () => {
   answer = async () =>
     Response.json({ code: 'ai_busy', message: 'The AI is busy.' }, { status: 503 })
-  render(<Workspace status={READY} />)
+  render(<Workspace status={READY} onUpdating={() => {}} />)
   ask('Where is login?')
   await screen.findByText('The AI is busy.')
 
@@ -138,7 +150,7 @@ test('a failed question can be tried again', async () => {
 
 test('only one question at a time', async () => {
   answer = () => new Promise(() => {})
-  render(<Workspace status={READY} />)
+  render(<Workspace status={READY} onUpdating={() => {}} />)
 
   ask('First question')
   ask('Second question')
@@ -148,7 +160,7 @@ test('only one question at a time', async () => {
 })
 
 test('Shift+Enter starts a new line, and tiny questions are not sent', () => {
-  render(<Workspace status={READY} />)
+  render(<Workspace status={READY} onUpdating={() => {}} />)
   const field = screen.getByRole('textbox')
 
   fireEvent.change(field, { target: { value: 'Where is login?' } })
@@ -162,11 +174,53 @@ test('code from a repo is shown as text, never run', async () => {
   FILES['src/app/login.py'] = '<img src=x onerror="alert(1)">\nb\nc\n'
   const text = 'It shows `<b>x</b>` and <script>alert(1)</script>.'
   answer = async () => Response.json({ ...ANSWER, claims: [{ ...ANSWER.claims[0], text }] })
-  const { container } = render(<Workspace status={READY} />)
+  const { container } = render(<Workspace status={READY} onUpdating={() => {}} />)
 
   ask('Where is login?')
   fireEvent.click(await screen.findByRole('button', { name: 'app/login.py:2–3' }))
   await screen.findByText('<img src=x onerror="alert(1)">')
 
   expect(container.querySelector('img, script, b')).toBeNull()
+})
+
+const OLD: RepoStatus = { ...READY, details: { ...READY.details!, can_update: true } }
+
+test('an old repo can be checked for new code', async () => {
+  const onUpdating = vi.fn()
+  const { rerender } = render(<Workspace status={READY} onUpdating={onUpdating} />)
+  expect(screen.queryByRole('button', { name: 'Check for new code' })).toBeNull() // Too new
+
+  rerender(<Workspace status={OLD} onUpdating={onUpdating} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Check for new code' }))
+
+  await vi.waitFor(() => expect(onUpdating).toHaveBeenCalledOnce())
+  expect(updates).toEqual([{ url: 'octocat/hello', update: true }])
+  rerender(<Workspace status={{ ...OLD, is_updating: true }} onUpdating={onUpdating} />)
+  screen.getByText(/Looking for new code/)
+  screen.getByRole('textbox') // Questions are still possible
+})
+
+test('explains why an update did not start, or failed later', async () => {
+  update = async () =>
+    Response.json({ code: 'too_many_requests', message: 'Try later.' }, { status: 429 })
+  render(<Workspace status={OLD} onUpdating={() => {}} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Check for new code' }))
+  await screen.findByText(/Try later/)
+  cleanup()
+
+  const error = { code: 'ai_quota_reached', message: 'Used up.' }
+  render(<Workspace status={{ ...OLD, error }} onUpdating={() => {}} />)
+  screen.getByText(/Used up/)
+})
+
+test('an answer about an older version still links to the right lines on GitHub', async () => {
+  answer = async () => Response.json({ ...ANSWER, commit: '0ld' })
+  render(<Workspace status={READY} onUpdating={() => {}} />)
+  ask('Where is login?')
+
+  fireEvent.click(await screen.findByRole('button', { name: 'app/login.py:2–3' }))
+
+  await screen.findByText('Lines may have moved.')
+  const link = screen.getByRole('link', { name: 'View on GitHub' })
+  expect(link.getAttribute('href')).toContain('/octocat/hello/blob/0ld/src/app/login.py')
 })

@@ -10,11 +10,19 @@ const TITLES: Record<string, string> = {
   ai_quota_reached: 'Out of AI requests for today',
   ai_unavailable: "The AI isn't available",
   storage_unavailable: "Can't open saved repos",
+  too_many_requests: "That's a lot of repos",
+  region_blocked: 'Not available in your region',
   network: "Can't reach the server",
 }
 
 // Trying again would give the same answer.
-const FINAL = ['invalid_repo_url', 'repo_not_found', 'repo_too_large', 'nothing_to_read']
+const FINAL = [
+  'invalid_repo_url',
+  'repo_not_found',
+  'repo_too_large',
+  'nothing_to_read',
+  'region_blocked',
+]
 
 interface Props {
   error: ErrorResponse

@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.models import ErrorResponse
+from app.rate_limit import TooManyRequests
 from core.ingest import errors as ingest
 from core.providers import base as providers
 from core.storage import StorageError
@@ -28,12 +29,22 @@ class FileNotRead(Exception):
         super().__init__("This file is not among the files that were read.")
 
 
+class RepoUpdated(Exception):
+    def __init__(self):
+        super().__init__(
+            "This repo has been updated since this answer, so the lines may have moved."
+            " GitHub still has the version that the answer is about."
+        )
+
+
 # Error class -> HTTP status and the code the website can check. A class that is not
 # listed uses the entry of its parent class.
 KNOWN_ERRORS: dict[type[Exception], tuple[int, str]] = {
     RepoNotIndexed: (404, "repo_not_indexed"),
     FileNotRead: (404, "file_not_read"),
     RepoNotReady: (409, "repo_not_ready"),
+    RepoUpdated: (409, "repo_updated"),
+    TooManyRequests: (429, "too_many_requests"),
     ingest.InvalidRepoUrl: (400, "invalid_repo_url"),
     ingest.RepoNotFound: (404, "repo_not_found"),
     ingest.RepoTooLarge: (422, "repo_too_large"),
@@ -48,6 +59,9 @@ KNOWN_ERRORS: dict[type[Exception], tuple[int, str]] = {
 
 def describe(error: Exception) -> tuple[int, ErrorResponse]:
     """Return the HTTP status and the answer for an error."""
+    if isinstance(error, StorageError):
+        # Visitors only read that it doesn't work. The reason is for whoever runs this.
+        logger.error("Database problem: %r", error.__cause__ or error)
     for error_class in type(error).__mro__:
         if error_class in KNOWN_ERRORS:
             status, code = KNOWN_ERRORS[error_class]

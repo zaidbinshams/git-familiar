@@ -7,7 +7,7 @@ const CLOSEST_SHOWN = 3
 interface Props {
   answer: Answer
   open: Citation | null
-  onOpen: (citation: Citation) => void
+  onOpen: (citation: Citation, commit: string) => void
 }
 
 export default function AnswerView({ answer, open, onOpen }: Props) {
@@ -18,7 +18,7 @@ export default function AnswerView({ answer, open, onOpen }: Props) {
           key={`${citation.path}:${citation.start_line}-${citation.end_line}`}
           citation={citation}
           isOpen={citation === open}
-          onOpen={onOpen}
+          onOpen={() => onOpen(citation, answer.commit)}
         />
       ))}
     </p>

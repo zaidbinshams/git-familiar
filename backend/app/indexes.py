@@ -2,6 +2,7 @@
 
 import asyncio
 
+from app.errors import RepoNotReady
 from core.search import ChunkIndex
 from core.storage import Storage, StoredRepo
 
@@ -16,12 +17,14 @@ class IndexCache:
         self._lock = asyncio.Lock()
 
     async def get(self, saved: StoredRepo) -> ChunkIndex:
-        """The repo must be ready. A repo gets a new id when it is indexed again."""
+        """The repo must be ready. A repo gets a new id with every update."""
         # The lock stops two questions at the same moment from loading it twice.
         async with self._lock:
             index = self._indexes.pop(saved.id, None)
             if index is None:
                 rows = await asyncio.to_thread(self._storage.load_vectors, saved.id)
+                if not rows:  # An update replaced this version a moment ago
+                    raise RepoNotReady()
                 index = ChunkIndex(rows)
             self._indexes[saved.id] = index
             while len(self._indexes) > MAX_INDEXES:

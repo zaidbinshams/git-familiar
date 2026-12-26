@@ -4,7 +4,7 @@ Paste a public GitHub repo and get to know its code: an onboarding map, plus a c
 point to the exact files and lines.
 
 > **In progress.** You can paste a repo, watch it being read and ask questions about it. Every claim in an
-> answer links to the exact lines behind it. Still to come: a live demo and the onboarding map.
+> answer links to the exact lines behind it. Still to come: the onboarding map.
 
 ## Run it locally
 
@@ -35,7 +35,10 @@ http://localhost:5173/pallets/flask.
 - `backend/core/` holds the logic: downloading a repo and choosing its files, and later searching and
   answering. It knows nothing about the web, so other tools can use it too.
 - `backend/app/` is the API, a thin layer on top.
-- `frontend/` is the website.
+- `frontend/` is the website. `frontend/functions/` runs on Cloudflare and passes API calls on to the
+  backend.
+
+To put it online for free, see [docs/deploy.md](docs/deploy.md).
 
 ## Try the download
 
@@ -66,6 +69,22 @@ Or index it from the terminal, from `backend/`:
 Every chunk uses one request of Gemini's free quota, so large repos take several minutes. If it is
 interrupted, start the same repo again and it goes on where it stopped. The result is saved in
 `backend/local.db`, or in Turso (SQLite in the cloud) if that is set in `backend/.env`.
+
+A saved repo is reused, so opening it again costs nothing. Once it is a day old, its page offers to check
+for new code. Only the parts that changed are read again, and the old version stays usable until the new
+one is ready.
+
+## Limits
+
+These keep a public demo within the free tiers. Change them in `backend/.env`.
+
+| Limit | Default |
+| --- | --- |
+| New repos per visitor | 5 an hour |
+| Questions per visitor | 30 an hour |
+| Parts read, for everyone together | 800 a day, so that questions keep working |
+
+Visitors are told apart by their IP address, which is kept in memory for up to an hour.
 
 ## Ask a question
 

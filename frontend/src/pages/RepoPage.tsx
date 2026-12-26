@@ -3,12 +3,17 @@ import { useNavigate, useParams } from 'react-router'
 import ErrorPanel from '../components/ErrorPanel'
 import IndexingProgress from '../components/IndexingProgress'
 import Workspace from '../components/Workspace'
+import { useIsSlow } from '../useIsSlow'
 import { isWorking, useRepoStatus } from '../useRepoStatus'
 
 export default function RepoPage() {
   const navigate = useNavigate()
   const { owner = '', name = '' } = useParams()
-  const { status, error, isReconnecting, minutesLeft, start } = useRepoStatus(owner, name)
+  const { status, error, isReconnecting, minutesLeft, start, follow } = useRepoStatus(
+    owner,
+    name,
+  )
+  const isSlow = useIsSlow(!status && !error)
 
   // GitHub may spell the name differently, or the repo may have been renamed.
   const realOwner = status?.owner ?? owner
@@ -46,9 +51,17 @@ export default function RepoPage() {
         </section>
       )
     }
-    const problem = error ?? status?.error
+    // A repo that is ready can have an error too: its last update failed.
+    const problem = error ?? (status?.state === 'failed' ? status.error : null)
     if (problem) return <ErrorPanel error={problem} onRetry={start} />
-    if (!status) return <p role="status">Looking up this repo…</p>
+    if (!status) {
+      return (
+        <p role="status">
+          Looking up this repo…
+          {isSlow && ' The free server is waking up. This can take a minute.'}
+        </p>
+      )
+    }
     if (isWorking(status)) {
       return (
         <IndexingProgress
@@ -73,6 +86,6 @@ export default function RepoPage() {
         </section>
       )
     }
-    return <Workspace status={status} />
+    return <Workspace status={status} onUpdating={follow} />
   }
 }

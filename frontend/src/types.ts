@@ -21,6 +21,9 @@ export interface RepoStatus {
   repos_ahead: number
   chunks_done: number
   chunks_total: number
+  /** Newer code is being read. This version stays usable meanwhile. */
+  is_updating: boolean
+  /** If the repo is ready, this is why the last update failed. */
   error: ErrorResponse | null
   /** Only when the repo is ready or interrupted. */
   details: {
@@ -29,6 +32,8 @@ export interface RepoStatus {
     file_count: number
     /** Reason -> number of files */
     skipped: Record<string, number>
+    /** It is old enough to look for new code. */
+    can_update: boolean
   } | null
 }
 
@@ -39,6 +44,8 @@ export interface Citation {
 }
 
 export interface Answer {
+  /** The version of the repo that the answer is about. */
+  commit: string
   /** `not_verified`: there was an answer, but none of it passed the checks. */
   status: 'answered' | 'not_found' | 'not_verified'
   claims: { text: string; citations: Citation[] }[]

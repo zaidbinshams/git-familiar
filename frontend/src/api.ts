@@ -18,12 +18,12 @@ export class ApiError extends Error {
 
 /** Start indexing a repo, or go on with it. Returns at once. */
 export function indexRepo(url: string, signal?: AbortSignal): Promise<RepoStatus> {
-  return callApi('/api/repos', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url }),
-    signal,
-  })
+  return post('/api/repos', { url }, signal)
+}
+
+/** Look for new code in a repo that is ready. It stays usable meanwhile. */
+export function updateRepo(owner: string, name: string): Promise<RepoStatus> {
+  return post('/api/repos', { url: `${owner}/${name}`, update: true })
 }
 
 export function getRepoStatus(
@@ -40,21 +40,18 @@ export function askQuestion(
   question: string,
   signal?: AbortSignal,
 ): Promise<Answer> {
-  return callApi(`${repoPath(owner, name)}/questions`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question }),
-    signal,
-  })
+  return post(`${repoPath(owner, name)}/questions`, { question }, signal)
 }
 
+/** Fails if the repo has been updated since `commit`, because lines may have moved. */
 export function getFile(
   owner: string,
   name: string,
+  commit: string,
   path: string,
   signal?: AbortSignal,
 ): Promise<RepoFile> {
-  const query = new URLSearchParams({ path })
+  const query = new URLSearchParams({ path, commit })
   return callApi(`${repoPath(owner, name)}/file?${query}`, { signal })
 }
 
@@ -66,6 +63,15 @@ function repoPath(owner: string, name: string): string {
 export function wakeServer(): void {
   fetch(`${API_URL}/api/health`).catch(() => {
     // If it is really down, the next request will report it.
+  })
+}
+
+function post<T>(path: string, body: object, signal?: AbortSignal): Promise<T> {
+  return callApi(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
   })
 }
 

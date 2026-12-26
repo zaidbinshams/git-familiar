@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import main
+from app.config import settings
 from app.main import app
 from core import indexing
 from core.answers.models import DraftAnswer
@@ -53,6 +54,7 @@ def test_answers_with_file_and_lines(storage, monkeypatch):
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "answered"
+    assert body["commit"] == "a" * 40
     [claim] = body["claims"]
     assert claim["text"] == "It sets a value."
     [citation] = claim["citations"]
@@ -86,3 +88,17 @@ def test_a_used_up_quota_is_explained(storage, monkeypatch):
 @pytest.mark.parametrize("question", ["", "    a    ", "x" * 501])
 def test_a_useless_question_is_refused(storage, monkeypatch, question):
     assert ask(monkeypatch, GOOD, question=question).status_code == 422
+
+
+def test_questions_are_limited_but_failed_ones_do_not_count(storage, monkeypatch):
+    index(storage, FakeEmbedder())
+    monkeypatch.setattr(settings, "questions_per_hour", 1)
+    chat = FakeChat(ProviderBusy("busy"), GOOD, GOOD)
+    monkeypatch.setattr(main, "create_chat", lambda _: chat)
+
+    with TestClient(app) as client:
+        responses = [client.post(URL, json={"question": "Why?"}) for _ in range(3)]
+
+    assert [response.status_code for response in responses] == [503, 200, 429]
+    assert responses[2].json()["code"] == "too_many_requests"
+    assert "questions" in responses[2].json()["message"]

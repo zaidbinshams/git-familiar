@@ -5,6 +5,8 @@ from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from core.answers.models import Answer
+
 
 class ErrorResponse(BaseModel):
     code: str  # For the website, such as "repo_not_found"
@@ -22,6 +24,11 @@ class RepoState(StrEnum):
 
 class IndexRequest(BaseModel):
     url: str = Field(max_length=500, examples=["https://github.com/pallets/flask"])
+    update: bool = Field(
+        False,
+        description="Look for new code in a repo that is ready. Only does something once"
+        " `can_update` is true.",
+    )
 
 
 class QuestionRequest(BaseModel):
@@ -30,6 +37,10 @@ class QuestionRequest(BaseModel):
     question: str = Field(
         min_length=3, max_length=500, examples=["Where does login happen?"]
     )
+
+
+class RepoAnswer(Answer):
+    commit: str = Field(description="The version of the repo that the answer is about")
 
 
 class FileResponse(BaseModel):
@@ -43,6 +54,7 @@ class SavedRepoDetails(BaseModel):
     downloaded_at: datetime
     file_count: int
     skipped: dict[str, int] = Field(description="Reason -> number of files")
+    can_update: bool = Field(description="It is old enough to look for new code")
 
 
 class RepoStatus(BaseModel):
@@ -52,7 +64,12 @@ class RepoStatus(BaseModel):
     repos_ahead: int = Field(0, description="How many repos are indexed before this one")
     chunks_done: int = 0
     chunks_total: int = 0
-    error: ErrorResponse | None = None
+    is_updating: bool = Field(
+        False, description="Newer code is being read. This version stays usable meanwhile."
+    )
+    error: ErrorResponse | None = Field(
+        None, description="If the repo is ready, the last update failed"
+    )
     details: SavedRepoDetails | None = Field(
         None, description="Only when the repo is ready or interrupted"
     )

@@ -26,6 +26,7 @@ export function isWorking(status: RepoStatus): boolean {
 
 /**
  * Follows a repo until it is ready or has failed. `start` begins or continues the work.
+ * `follow` looks again after an update was started, and keeps showing the repo.
  *
  * If the server restarts while someone is watching, the work goes on by itself.
  */
@@ -37,7 +38,7 @@ export function useRepoStatus(owner: string, name: string) {
     const controller = new AbortController()
     const { signal } = controller
 
-    async function follow() {
+    async function poll() {
       let mustStart = run.mustStart
       let wasWorking = false
       // Measuring starts at the first change we see. Before that, we don't know how long
@@ -64,7 +65,7 @@ export function useRepoStatus(owner: string, name: string) {
               isReconnecting: false,
               minutesLeft: measuredFrom && minutesLeft(measuredFrom, now, status.chunks_total),
             })
-            if (!isWorking(status)) return
+            if (!isWorking(status) && !status.is_updating) return
             wasWorking = true
           }
         } catch (error) {
@@ -82,7 +83,7 @@ export function useRepoStatus(owner: string, name: string) {
       }
     }
 
-    follow()
+    poll()
     return () => controller.abort()
   }, [owner, name, run])
 
@@ -91,7 +92,11 @@ export function useRepoStatus(owner: string, name: string) {
     setRun({ mustStart: true })
   }
 
-  return { ...result, start }
+  function follow() {
+    setRun({ mustStart: false })
+  }
+
+  return { ...result, start, follow }
 }
 
 function toApiError(error: unknown): ApiError {

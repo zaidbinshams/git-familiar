@@ -13,7 +13,11 @@ class Settings(BaseSettings):
 
     allowed_origins: list[str] = ["http://localhost:5173"]
 
-    # SecretStr prints as "**********", so keys can't leak into logs.
+    # When set, the API only answers requests that carry this secret, so nobody can go
+    # around the region check in frontend/functions. Leave it empty while developing.
+    # SecretStr prints as "**********", so secrets can't leak into logs.
+    proxy_secret: SecretStr = SecretStr("")
+
     gemini_api_key: SecretStr = SecretStr("")
     # Tried in this order. Every model has its own free quota, and free models are
     # often busy for a moment.
@@ -27,6 +31,17 @@ class Settings(BaseSettings):
     turso_database_url: str = ""
     turso_auth_token: SecretStr = SecretStr("")
     local_database: Path = BACKEND_FOLDER / "local.db"
+
+    # Per visitor. Opening a repo that is ready doesn't count.
+    new_repos_per_hour: int = 5
+    questions_per_hour: int = 30
+
+    # For all visitors together. Gemini's free tier reportedly allows about 1,000 texts a
+    # day, and every question needs one or two of them.
+    max_chunks_per_day: int = 800
+
+    # A saved repo is reused at least this long before someone can look for new code.
+    update_after_hours: float = 24
 
 
 settings = Settings()

@@ -7,6 +7,7 @@ from fastapi import Depends, Request
 
 from app.indexes import IndexCache
 from app.jobs import IndexingJobs
+from app.rate_limit import RateLimiter
 from core.answers.loop import Answerer
 from core.ingest.github import RepoName
 from core.providers.base import Embedder
@@ -33,16 +34,24 @@ def get_answerer(request: Request) -> Answerer:
     return request.app.state.answerer
 
 
+def get_repo_limiter(request: Request) -> RateLimiter:
+    return request.app.state.repo_limiter
+
+
+def get_question_limiter(request: Request) -> RateLimiter:
+    return request.app.state.question_limiter
+
+
 StorageDep = Annotated[Storage, Depends(get_storage)]
 EmbedderDep = Annotated[Embedder, Depends(get_embedder)]
 JobsDep = Annotated[IndexingJobs, Depends(get_jobs)]
 IndexesDep = Annotated[IndexCache, Depends(get_indexes)]
 AnswererDep = Annotated[Answerer, Depends(get_answerer)]
+RepoLimiterDep = Annotated[RateLimiter, Depends(get_repo_limiter)]
+QuestionLimiterDep = Annotated[RateLimiter, Depends(get_question_limiter)]
 
 
 async def find_saved(
     repo: RepoName, storage: Storage, embedder: Embedder
 ) -> StoredRepo | None:
-    """Leaves out repos that were indexed with another model, which can't be searched."""
-    saved = await asyncio.to_thread(storage.find_repo, repo)
-    return saved if saved and saved.embedding_model == embedder.model else None
+    return await asyncio.to_thread(storage.find_repo, repo, embedder.model)

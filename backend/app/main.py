@@ -8,15 +8,18 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from app.access import require_proxy_secret
 from app.config import settings
 from app.errors import add_error_handlers
 from app.indexes import IndexCache
 from app.jobs import IndexingJobs
 from app.providers import create_chat, create_embedder
+from app.rate_limit import RateLimiter
 from app.routers import files, questions, repos
 from app.storage import open_storage
 from core.answers.loop import Answerer
-from core.indexing import index_repo
+from core.indexing import embed_repo, prepare_repo
+from core.settings import Limits
 
 
 @asynccontextmanager
@@ -25,14 +28,20 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     storage = open_storage(settings)
     # Shared by everyone, because it keeps track of Gemini's limits.
     embedder = create_embedder(settings)
+    limits = Limits(max_chunks_per_day=settings.max_chunks_per_day)
     jobs = IndexingJobs(
-        lambda repo, report: index_repo(repo, storage, embedder, report)
+        prepare=lambda repo, is_update, report: prepare_repo(
+            repo, storage, embedder, report, is_update, limits
+        ),
+        embed=lambda saved, report: embed_repo(saved, storage, embedder, report, limits),
     )
     app.state.storage = storage
     app.state.embedder = embedder
     app.state.jobs = jobs
     app.state.indexes = IndexCache(storage)
     app.state.answerer = Answerer(embedder, create_chat(settings))
+    app.state.repo_limiter = RateLimiter(settings.new_repos_per_hour, "new repos")
+    app.state.question_limiter = RateLimiter(settings.questions_per_hour, "questions")
     yield
     await jobs.stop()
 
@@ -43,6 +52,8 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+require_proxy_secret(app)
 
 # Browsers block calls between different origins unless the API allows them.
 app.add_middleware(

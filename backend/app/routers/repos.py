@@ -1,8 +1,12 @@
 """Index a repo and follow its progress."""
 
+from datetime import UTC, datetime, timedelta
+
 from fastapi import APIRouter, Response
 
-from app.deps import EmbedderDep, JobsDep, StorageDep, find_saved
+from app.access import VisitorDep
+from app.config import settings
+from app.deps import EmbedderDep, JobsDep, RepoLimiterDep, StorageDep, find_saved
 from app.errors import RepoNotIndexed
 from app.jobs import IndexingJobs, Job
 from app.models import (
@@ -24,6 +28,7 @@ router = APIRouter(prefix="/api/repos", tags=["repos"])
     responses={
         202: {"model": RepoStatus, "description": "Indexing has started"},
         400: {"model": ErrorResponse},
+        429: {"model": ErrorResponse},
         503: {"model": ErrorResponse},
     },
 )
@@ -33,6 +38,8 @@ async def start_indexing(
     storage: StorageDep,
     embedder: EmbedderDep,
     jobs: JobsDep,
+    limiter: RepoLimiterDep,
+    visitor: VisitorDep,
 ) -> RepoStatus:
     """Returns at once. Indexing takes minutes, so ask for the status until it is ready.
 
@@ -41,10 +48,16 @@ async def start_indexing(
     """
     repo = parse_repo_url(body.url)
     saved = await find_saved(repo, storage, embedder)
-    if saved and saved.is_ready:
-        return _saved_status(saved)
+    is_ready = saved is not None and saved.is_ready
+    job = jobs.find(repo)
+    if is_ready and not (body.update and _can_update(saved)):
+        return _saved_status(saved, job)
+
+    if not (job and job.is_active):
+        limiter.add(visitor)
+        job = jobs.start(repo, is_update=is_ready)
     response.status_code = 202
-    return _job_status(jobs.start(repo), jobs)
+    return _saved_status(saved, job) if is_ready else _job_status(job, jobs)
 
 
 @router.get(
@@ -57,18 +70,23 @@ async def get_status(
 ) -> RepoStatus:
     repo = parse_repo_url(f"{owner}/{name}")
     job = jobs.find(repo)
-    if job and job.is_active:
+    if job and job.is_active and not job.is_update:
         return _job_status(job, jobs)
 
     # A finished job knows the new name of a renamed repo.
     saved = await find_saved(job.repo if job else repo, storage, embedder)
     if saved and saved.is_ready:
-        return _saved_status(saved)
-    if job and job.error:
+        return _saved_status(saved, job)
+    if job and (job.is_active or job.error):
         return _job_status(job, jobs)
     if saved:
         return _saved_status(saved)
     raise RepoNotIndexed()
+
+
+def _can_update(saved: StoredRepo) -> bool:
+    age = datetime.now(UTC) - saved.downloaded_at
+    return age >= timedelta(hours=settings.update_after_hours)
 
 
 def _job_status(job: Job, jobs: IndexingJobs) -> RepoStatus:
@@ -83,17 +101,21 @@ def _job_status(job: Job, jobs: IndexingJobs) -> RepoStatus:
     )
 
 
-def _saved_status(saved: StoredRepo) -> RepoStatus:
+def _saved_status(saved: StoredRepo, job: Job | None = None) -> RepoStatus:
+    """`job` is the last work on this repo, if there was any since the server started."""
     return RepoStatus(
         owner=saved.repo.owner,
         name=saved.repo.name,
         state=RepoState.READY if saved.is_ready else RepoState.INTERRUPTED,
         chunks_done=saved.embedded_count,
         chunks_total=saved.chunk_count,
+        is_updating=job is not None and job.is_active,
+        error=job.error if job else None,
         details=SavedRepoDetails(
             commit=saved.commit,
-            downloaded_at=saved.created_at,
+            downloaded_at=saved.downloaded_at,
             file_count=saved.file_count,
             skipped=saved.skipped,
+            can_update=_can_update(saved),
         ),
     )

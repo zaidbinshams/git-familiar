@@ -53,3 +53,12 @@ def test_an_unknown_repo_is_explained(client):
     response = client.get("/api/repos/no/repo/file", params={"path": "a.py"})
 
     assert (response.status_code, response.json()["code"]) == (404, "repo_not_indexed")
+
+
+def test_refuses_when_the_repo_was_updated_since_the_answer(client):
+    params = {"path": "src/my file.py", "commit": "a" * 40}
+    assert client.get(URL, params=params).status_code == 200
+
+    response = client.get(URL, params=params | {"commit": "b" * 40})
+
+    assert (response.status_code, response.json()["code"]) == (409, "repo_updated")

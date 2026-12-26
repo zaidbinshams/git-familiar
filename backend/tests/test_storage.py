@@ -42,7 +42,7 @@ def test_a_saved_repo_can_be_found_again(storage):
 
     saved = storage.save_repo(REPO, "abc", files, make_chunks(3), MODEL)
 
-    assert storage.find_repo(RepoName("octocat", "HELLO")) == saved
+    assert storage.find_repo(RepoName("octocat", "HELLO"), MODEL) == saved
     assert saved.repo == REPO
     assert (saved.commit, saved.embedding_model) == ("abc", MODEL)
     assert (saved.file_count, saved.chunk_count, saved.embedded_count) == (2, 3, 0)
@@ -51,7 +51,7 @@ def test_a_saved_repo_can_be_found_again(storage):
 
 
 def test_an_unknown_repo_or_file_is_none(storage):
-    assert storage.find_repo(REPO) is None
+    assert storage.find_repo(REPO, MODEL) is None
 
     saved = storage.save_repo(REPO, "abc", make_files("a.py"), make_chunks(1), MODEL)
     assert storage.read_file(saved.id, "a.py") == "text of a.py"
@@ -68,30 +68,108 @@ def test_embedding_can_stop_and_go_on_later(storage):
 
     rest = storage.chunks_without_vector(repo_id, limit=100)
     assert [stored.chunk for stored in rest] == chunks[2:]
-    assert not storage.find_repo(REPO).is_ready
+    assert not storage.find_repo(REPO, MODEL).is_ready
 
     storage.save_vectors({stored.id: b"\x03\x04" for stored in rest})
     assert storage.chunks_without_vector(repo_id, limit=100) == []
-    assert storage.find_repo(REPO).is_ready
+    assert storage.find_repo(REPO, MODEL).is_ready
     assert storage.load_vectors(repo_id) == [
         *((stored, b"\x01\x02") for stored in first),
         *((stored, b"\x03\x04") for stored in rest),
     ]
 
 
-def test_saving_again_replaces_only_the_same_repo(storage):
+def embed_everything(storage: Storage, repo_id: int, vector: bytes = b"\x01") -> None:
+    chunks = storage.chunks_without_vector(repo_id, limit=1000)
+    storage.save_vectors({stored.id: vector for stored in chunks})
+
+
+def test_the_old_version_stays_until_the_new_one_is_ready(storage):
     other = RepoName("someone", "else")
     storage.save_repo(other, "1", make_files("o.py"), make_chunks(1), MODEL)
     old = storage.save_repo(REPO, "1", make_files("a.py"), make_chunks(2), MODEL)
-    old_chunks = storage.chunks_without_vector(old.id, limit=10)
-    storage.save_vectors({stored.id: b"\x01" for stored in old_chunks})
+    embed_everything(storage, old.id)
 
-    new = storage.save_repo(REPO, "2", make_files("b.py"), make_chunks(3), MODEL)
+    new_chunks = make_chunks(3, "b.py")
+    new = storage.save_repo(REPO, "2", make_files("b.py"), new_chunks, MODEL)
 
     assert (new.commit, new.chunk_count, new.embedded_count) == ("2", 3, 0)
+    assert storage.find_newest(REPO, MODEL) == new
+    assert storage.find_repo(REPO, MODEL).id == old.id
+    assert storage.read_file(old.id, "a.py") == "text of a.py"
+
+    embed_everything(storage, new.id)
+    assert storage.find_repo(REPO, MODEL).id == new.id
+
+    storage.delete_older_versions(new)
     assert storage.read_file(old.id, "a.py") is None
     assert storage.load_vectors(old.id) == []
-    assert storage.find_repo(other).chunk_count == 1
+    assert len(storage.load_vectors(new.id)) == 3
+    assert storage.find_repo(other, MODEL).chunk_count == 1
+
+
+def test_an_unfinished_version_is_replaced_at_once(storage):
+    old = storage.save_repo(REPO, "1", make_files("a.py"), make_chunks(2), MODEL)
+
+    new = storage.save_repo(REPO, "2", make_files("a.py"), make_chunks(3), MODEL)
+
+    assert storage.find_repo(REPO, MODEL) == new
+    assert storage.read_file(old.id, "a.py") is None
+
+
+def test_unchanged_chunks_keep_their_vector(storage):
+    chunks = [
+        Chunk("a.py", "Python", 1, 5, "same"),
+        Chunk("a.py", "Python", 6, 9, "old"),
+        Chunk("b.py", "Python", 1, 5, "moved to another file"),
+    ]
+    old = storage.save_repo(REPO, "1", make_files("a.py", "b.py"), chunks, MODEL)
+    embed_everything(storage, old.id, b"\x07")
+
+    chunks = [
+        Chunk("a.py", "Python", 1, 3, "new"),
+        Chunk("a.py", "Python", 4, 8, "same"),  # Only on other lines
+        Chunk("c.py", "Python", 1, 5, "moved to another file"),
+    ]
+    new = storage.save_repo(REPO, "2", make_files("a.py", "c.py"), chunks, MODEL)
+
+    assert new.embedded_count == 1
+    [(stored, vector)] = storage.load_vectors(new.id)
+    assert (stored.chunk, vector) == (chunks[1], b"\x07")
+    missing = storage.chunks_without_vector(new.id, limit=10)
+    assert [stored.chunk.text for stored in missing] == ["new", "moved to another file"]
+
+
+def test_vectors_of_another_model_are_never_reused(storage):
+    old = storage.save_repo(REPO, "1", make_files("a.py"), make_chunks(2), MODEL)
+    embed_everything(storage, old.id)
+
+    new = storage.save_repo(REPO, "1", make_files("a.py"), make_chunks(2), "another")
+
+    assert new.embedded_count == 0
+    assert storage.find_repo(REPO, MODEL) is None
+
+
+def test_a_deleted_repo_is_gone_completely(storage):
+    saved = storage.save_repo(REPO, "1", make_files("a.py"), make_chunks(2), MODEL)
+    embed_everything(storage, saved.id)
+
+    storage.delete_repo(RepoName("octocat", "hello"))
+
+    assert storage.find_repo(REPO, MODEL) is None
+    with storage._open() as db:
+        for table in ("repos", "files", "chunks", "vectors"):
+            assert db.execute(f"SELECT count(*) FROM {table}").fetchone() == (0,)
+
+
+def test_counts_what_was_embedded_today(storage, monkeypatch):
+    assert storage.count_embedded_today() == 0
+    storage.save_vectors({1: b"\x01", 2: b"\x01"})
+    storage.save_vectors({3: b"\x01"})
+    assert storage.count_embedded_today() == 3
+
+    monkeypatch.setattr(storage_module, "_today", lambda: "2099-01-01")
+    assert storage.count_embedded_today() == 0
 
 
 def test_an_interrupted_save_changes_nothing(storage, monkeypatch):
@@ -101,10 +179,10 @@ def test_an_interrupted_save_changes_nothing(storage, monkeypatch):
         raise sqlite3.OperationalError("connection lost")
 
     with monkeypatch.context() as patch:
-        patch.setattr(storage_module, "_delete_other_versions", fail)
+        patch.setattr(storage_module, "_delete_versions", fail)
         with pytest.raises(StorageError):
             storage.save_repo(REPO, "2", make_files("b.py"), make_chunks(3), MODEL)
-    assert storage.find_repo(REPO) == old
+    assert storage.find_repo(REPO, MODEL) == old
 
     # The next save also removes what the interrupted one left behind.
     storage.save_repo(REPO, "3", make_files("c.py"), make_chunks(1), MODEL)
@@ -143,7 +221,7 @@ def test_database_problems_are_explained(tmp_path):
     (tmp_path / "broken.db").write_text("this is not a database, but a text file")
 
     with pytest.raises(StorageError):
-        Storage.local(tmp_path / "broken.db").find_repo(REPO)
+        Storage.local(tmp_path / "broken.db").find_repo(REPO, MODEL)
 
 
 def test_an_unreachable_turso_database_is_explained():
@@ -152,13 +230,13 @@ def test_an_unreachable_turso_database_is_explained():
     )
 
     with pytest.raises(StorageError):
-        open_storage(settings).find_repo(REPO)
+        open_storage(settings).find_repo(REPO, MODEL)
 
 
 def test_the_settings_choose_the_local_file(tmp_path):
     settings = Settings(turso_database_url="", local_database=tmp_path / "mine.db")
 
-    open_storage(settings).find_repo(REPO)
+    open_storage(settings).find_repo(REPO, MODEL)
 
     assert (tmp_path / "mine.db").exists()
 
@@ -172,6 +250,6 @@ def test_a_silent_turso_server_does_not_block_forever(monkeypatch):
             url = f"http://127.0.0.1:{server.getsockname()[1]}"
             storage = open_storage(Settings(turso_database_url=url))
             with pytest.raises(StorageError):
-                storage.find_repo(REPO)
+                storage.find_repo(REPO, MODEL)
     finally:
         socket.setdefaulttimeout(before)

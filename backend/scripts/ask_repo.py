@@ -22,9 +22,8 @@ from core.storage import StorageError
 async def main(url: str, question: str) -> None:
     storage = open_storage(settings)
     embedder = create_embedder(settings)
-    saved = storage.find_repo(parse_repo_url(url))
-    is_usable = saved and saved.is_ready and saved.embedding_model == embedder.model
-    if not is_usable:
+    saved = storage.find_repo(parse_repo_url(url), embedder.model)
+    if not (saved and saved.is_ready):
         sys.exit("Index this repo first, with scripts.index_repo.")
 
     answerer = Answerer(embedder, create_chat(settings))

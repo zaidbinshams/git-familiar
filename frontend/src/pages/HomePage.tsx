@@ -1,17 +1,17 @@
 import { type SubmitEvent, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { ApiError, indexRepo, wakeServer } from '../api'
 import Cat from '../components/Cat'
-
-// A request that takes longer than this usually means that the server was asleep.
-const SLOW_MS = 4000
+import PrivacyNote from '../components/PrivacyNote'
+import { EXAMPLES } from '../examples'
+import { useIsSlow } from '../useIsSlow'
 
 export default function HomePage() {
   const navigate = useNavigate()
   const input = useRef<HTMLInputElement>(null)
   const [url, setUrl] = useState('')
   const [isSending, setIsSending] = useState(false)
-  const [isSlow, setIsSlow] = useState(false)
+  const isSlow = useIsSlow(isSending)
   const [problem, setProblem] = useState<string | null>(null)
 
   useEffect(() => {
@@ -23,7 +23,6 @@ export default function HomePage() {
     event.preventDefault()
     setProblem(null)
     setIsSending(true)
-    const timer = setTimeout(() => setIsSlow(true), SLOW_MS)
     try {
       const status = await indexRepo(url)
       navigate(`/${status.owner}/${status.name}`)
@@ -36,8 +35,6 @@ export default function HomePage() {
       )
       input.current?.focus()
     } finally {
-      clearTimeout(timer)
-      setIsSlow(false)
       setIsSending(false)
     }
   }
@@ -80,6 +77,21 @@ export default function HomePage() {
               : 'Public repos with up to about 1 MB of code.')}
         </p>
       </form>
+
+      <section className="try">
+        <h2>Or start with one that's already read</h2>
+        <ul>
+          {EXAMPLES.map(({ repo, about }) => (
+            <li key={repo}>
+              <Link className="code" to={`/${repo}`}>
+                {repo}
+              </Link>
+              <span className="muted">{about}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <PrivacyNote />
     </main>
   )
 }

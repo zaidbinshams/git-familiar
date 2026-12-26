@@ -6,36 +6,38 @@ import type { Citation } from '../types'
 interface Props {
   owner: string
   name: string
+  /** The version of the repo that the answer is about. */
   commit: string
   citation: Citation
   onClose: () => void
 }
 
-type Loaded = { path: string; lines: string[] } | { path: string; problem: string }
+type Loaded = { key: string } & ({ lines: string[] } | { problem: string })
 
 /** A whole file, scrolled to the cited lines. */
 export default function CodePanel({ owner, name, commit, citation, onClose }: Props) {
   const { path, start_line: start, end_line: end } = citation
   const lines = `${start === end ? 'Line' : 'Lines'} ${lineRange(start, end)}`
+  const key = `${commit}:${path}`
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const panel = useRef<HTMLElement>(null)
   const firstCited = useRef<HTMLLIElement>(null)
 
   useEffect(() => {
     const controller = new AbortController()
-    getFile(owner, name, path, controller.signal).then(
-      (file) => setLoaded({ path, lines: file.text.replace(/\n$/, '').split('\n') }),
+    getFile(owner, name, commit, path, controller.signal).then(
+      (file) => setLoaded({ key, lines: file.text.replace(/\n$/, '').split('\n') }),
       (error) => {
         if (controller.signal.aborted) return
         const isKnown = error instanceof ApiError
-        setLoaded({ path, problem: isKnown ? error.message : 'This file could not be opened.' })
+        setLoaded({ key, problem: isKnown ? error.message : 'This file could not be opened.' })
       },
     )
     return () => controller.abort()
-  }, [owner, name, path])
+  }, [owner, name, commit, path, key])
 
   // Until a new file has arrived, `loaded` still holds the one before.
-  const file = loaded?.path === path ? loaded : null
+  const file = loaded?.key === key ? loaded : null
 
   useEffect(() => {
     panel.current?.focus({ preventScroll: true })

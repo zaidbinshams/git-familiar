@@ -4,7 +4,7 @@ import type { Citation } from '../types'
 interface Props {
   citation: Citation
   isOpen: boolean
-  onOpen: (citation: Citation) => void
+  onOpen: () => void
 }
 
 export default function CitationButton({ citation, isOpen, onOpen }: Props) {
@@ -14,7 +14,7 @@ export default function CitationButton({ citation, isOpen, onOpen }: Props) {
       className="citation code"
       title={citation.path}
       aria-pressed={isOpen}
-      onClick={() => onOpen(citation)}
+      onClick={onOpen}
     >
       {citationLabel(citation)}
     </button>

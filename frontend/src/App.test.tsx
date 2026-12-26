@@ -196,3 +196,41 @@ test('the address follows a renamed repo', async () => {
   expect(window.location.pathname).toBe('/new/name')
   screen.getByRole('heading', { name: 'new/name' })
 })
+
+test('an example leads to its page without starting anything', async () => {
+  answers = [{ ...READY, owner: 'pallets', name: 'flask' }]
+  await open('/')
+
+  fireEvent.click(screen.getByRole('link', { name: 'pallets/flask' }))
+  await wait(0)
+
+  expect(vi.mocked(fetch).mock.lastCall![0]).toContain('/api/repos/pallets/flask')
+  expect(posted).toEqual([])
+})
+
+test('says that the server is waking up when a page takes long', async () => {
+  vi.stubGlobal('fetch', () => new Promise(() => {}))
+  await open('/octocat/hello')
+  expect(screen.queryByText(/waking up/)).toBeNull()
+
+  await wait(5000)
+
+  screen.getByText(/waking up/)
+})
+
+test('an update is followed while the chat stays', async () => {
+  const old = { ...READY, details: { ...READY.details!, can_update: true } }
+  const updated = { ...READY, details: { ...READY.details!, commit: '1234567890' } }
+  answers = [old, { ...old, is_updating: true }, { ...old, is_updating: true }, updated]
+  await open('/octocat/hello')
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'My draft' } })
+
+  fireEvent.click(screen.getByRole('button', { name: 'Check for new code' }))
+  await wait(0)
+  screen.getByText(/Looking for new code/)
+  await wait(2000)
+
+  screen.getByRole('link', { name: '1234567' })
+  expect(screen.queryByText(/Looking for new code/)).toBeNull()
+  expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('My draft')
+})

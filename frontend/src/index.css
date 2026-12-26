@@ -201,6 +201,46 @@ input[aria-invalid='true'] {
   margin-top: 0.625rem;
 }
 
+.try {
+  margin-top: 3rem;
+}
+
+.try h2 {
+  font-size: 1rem;
+}
+
+.try ul {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.try li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.privacy {
+  margin-top: 3rem;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.privacy summary {
+  cursor: pointer;
+}
+
+.privacy ul {
+  display: grid;
+  gap: 0.625rem;
+  padding-left: 1.25rem;
+}
+
 /* --- Repo --- */
 
 .repo-name {
@@ -289,6 +329,10 @@ dl ul {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.update {
+  margin-top: 1.5rem;
 }
 
 /* --- Chat and code --- */
