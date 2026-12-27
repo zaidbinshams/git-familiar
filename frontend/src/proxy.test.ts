@@ -69,6 +69,22 @@ test('reports a backend that does not answer', async () => {
 
   const response = await visit('IN')
 
+  expect(response.status).toBe(503)
+  expect((await response.json()).code).toBe('server_waking')
+})
+
+test.each([502, 503, 504])("explains Render's own page with status %s", async (status) => {
+  const headers = { 'Content-Type': 'text/html; charset=utf-8' }
+  backend.mockResolvedValue(new Response('<h1>Bad Gateway</h1>', { status, headers }))
+
+  expect((await (await visit('IN')).json()).code).toBe('server_waking')
+})
+
+test('an error of our own with the same status stays as it is', async () => {
+  backend.mockResolvedValue(Response.json({ code: 'github_unavailable' }, { status: 502 }))
+
+  const response = await visit('IN')
+
   expect(response.status).toBe(502)
-  expect((await response.json()).code).toBe('network')
+  expect((await response.json()).code).toBe('github_unavailable')
 })

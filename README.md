@@ -7,13 +7,14 @@ a chat that shows the exact lines behind every answer.
 
 ![Opening a repo, reading its guide, asking a question and opening the cited lines](docs/demo.gif)
 
-The free server sleeps when nobody visits, so the first page can take a minute.
+The free server sleeps when nobody visits, so the first page can take a minute or two.
 
 ## What it does
 
 - **Overview:** languages, where the program starts, what it's built with, how to run it and how the folders
   are organized. Plain code finds all of this, without AI.
-- **Guide:** what the project does, how it fits together, its key parts and what to read first.
+- **Guide:** what the project does, how it fits together, its key parts and what to read first. It has its
+  own link to share.
 - **Chat:** ask about the code. Click a citation to see the lines, or open them on GitHub.
 - **First contribution:** open issues that nobody is assigned to, and where to begin with the one you pick.
 

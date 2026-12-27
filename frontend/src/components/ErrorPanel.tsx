@@ -13,6 +13,7 @@ const TITLES: Record<string, string> = {
   too_many_requests: "That's a lot of repos",
   region_blocked: 'Not available in your region',
   network: "Can't reach the server",
+  server_waking: 'The server is still asleep',
 }
 
 // Trying again would give the same answer.

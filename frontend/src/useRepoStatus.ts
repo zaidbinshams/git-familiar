@@ -5,6 +5,9 @@ import type { RepoStatus } from './types'
 
 const POLL_MS = 2000
 
+// The free server usually wakes up within a minute, but sometimes needs longer.
+const MAX_WAKING_MS = 150_000
+
 interface Result {
   status: RepoStatus | null
   error: ApiError | null
@@ -41,6 +44,7 @@ export function useRepoStatus(owner: string, name: string) {
     async function poll() {
       let mustStart = run.mustStart
       let wasWorking = false
+      const startedAt = Date.now()
       // Measuring starts at the first change we see. Before that, we don't know how long
       // the current batch has been running already.
       let chunksBefore: number | null = null
@@ -71,6 +75,11 @@ export function useRepoStatus(owner: string, name: string) {
         } catch (error) {
           if (signal.aborted) return
           const problem = toApiError(error)
+          const canWait = Date.now() - startedAt < MAX_WAKING_MS
+          if (!wasWorking && problem.code === 'server_waking' && canWait) {
+            await pause(POLL_MS, signal) // The page says that it is waking up
+            continue
+          }
           if (!wasWorking) {
             setResult({ ...NOTHING_YET, error: problem })
             return

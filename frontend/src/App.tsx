@@ -1,4 +1,5 @@
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router'
+import GuidePage from './pages/GuidePage'
 import HomePage from './pages/HomePage'
 import RepoPage from './pages/RepoPage'
 
@@ -12,6 +13,7 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         {/* The same address as on GitHub, after the domain. */}
         <Route path="/:owner/:name" element={<RepoPage />} />
+        <Route path="/guide/:owner/:name" element={<GuidePage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

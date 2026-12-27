@@ -1,8 +1,8 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react'
-import type { Citation, RepoStatus } from '../types'
+import type { ReactNode } from 'react'
+import type { RepoStatus } from '../types'
+import { useCodePanel } from '../useCodePanel'
 import { useOverview } from '../useOverview'
 import Chat from './Chat'
-import CodePanel from './CodePanel'
 import Contribute from './Contribute'
 import Guide from './Guide'
 import Overview from './Overview'
@@ -18,40 +18,27 @@ interface Props {
 
 /** The page of a downloaded repo: the chat, and beside it what there is to know. */
 export default function Workspace({ status, onUpdating, children }: Props) {
-  const [open, setOpen] = useState<{ citation: Citation; commit: string } | null>(null)
-  const openedFrom = useRef<Element | null>(null)
   const { owner, name } = status
   const { overview, problem, retry } = useOverview(owner, name, status.details?.commit)
-  const isOpen = open !== null
-
-  function openCode(citation: Citation, commit: string) {
-    openedFrom.current = document.activeElement
-    setOpen({ citation, commit })
-  }
-
-  useEffect(() => {
-    // Go back to the citation, so that keyboard users don't lose their place. Only after
-    // closing, because hidden buttons can't get the focus.
-    if (!isOpen && openedFrom.current instanceof HTMLElement) openedFrom.current.focus()
-  }, [isOpen])
+  const { open, openCode, panel } = useCodePanel(owner, name)
 
   return (
     <div className="workspace">
       {children ?? (
-        <Chat owner={owner} name={name} open={open?.citation ?? null} onOpen={openCode} />
+        <Chat owner={owner} name={name} open={open} onOpen={openCode} />
       )}
       <aside>
         {/* Keeps its place behind the code, so that the page doesn't jump. */}
-        <div className="about" style={{ visibility: isOpen ? 'hidden' : undefined }}>
+        <div className="about" style={{ visibility: open ? 'hidden' : undefined }}>
           <Guide
             owner={owner}
             name={name}
             commit={status.details?.commit}
-            open={open?.citation ?? null}
+            open={open}
             onOpen={openCode}
           />
           {overview && (
-            <Overview overview={overview} open={open?.citation ?? null} onOpen={openCode} />
+            <Overview overview={overview} open={open} onOpen={openCode} />
           )}
           {problem && !overview && (
             <section>
@@ -67,21 +54,13 @@ export default function Workspace({ status, onUpdating, children }: Props) {
             <Contribute
               owner={owner}
               name={name}
-              open={open?.citation ?? null}
+              open={open}
               onOpen={openCode}
             />
           )}
           <RepoSummary status={status} onUpdating={onUpdating} />
         </div>
-        {open && (
-          <CodePanel
-            owner={owner}
-            name={name}
-            commit={open.commit}
-            citation={open.citation}
-            onClose={() => setOpen(null)}
-          />
-        )}
+        {panel}
       </aside>
     </div>
   )

@@ -59,7 +59,7 @@ export default function RepoPage() {
       return (
         <p role="status">
           Looking up this repo…
-          {isSlow && ' The free server is waking up. This can take a minute.'}
+          {isSlow && ' The free server is waking up. This can take a minute or two.'}
         </p>
       )
     }

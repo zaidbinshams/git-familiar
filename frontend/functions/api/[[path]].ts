@@ -57,6 +57,10 @@ export async function onRequest({ request, env }: Context): Promise<Response> {
       },
       body: hasBody ? await request.text() : undefined,
     })
+    // While the free server wakes up, Render answers with a web page of its own. Our
+    // backend always sends JSON, also for errors.
+    const isJson = response.headers.get('Content-Type')?.includes('json')
+    if (response.status >= 502 && !isJson) return stillAsleep()
     return new Response(response.body, {
       status: response.status,
       headers: {
@@ -65,6 +69,11 @@ export async function onRequest({ request, env }: Context): Promise<Response> {
       },
     })
   } catch {
-    return errorResponse(502, 'network', 'It may be waking up. Try again in a minute.')
+    return stillAsleep()
   }
+}
+
+function stillAsleep(): Response {
+  const message = 'The free server is waking up. Try again in a minute.'
+  return errorResponse(503, 'server_waking', message)
 }

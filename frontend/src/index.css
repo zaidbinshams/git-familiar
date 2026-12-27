@@ -369,6 +369,14 @@ dl ul {
   overflow-wrap: anywhere;
 }
 
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
 .guide h3 + * {
   margin-top: 0.75rem;
 }
@@ -440,7 +448,7 @@ ol.parts li::before {
 }
 
 .contribute .quiet,
-.guide button:not(.citation) {
+.guide > button {
   margin-top: 1rem;
 }
 
@@ -732,6 +740,11 @@ textarea {
     position: sticky;
     top: 1.25rem;
     align-self: start;
+  }
+
+  aside > .panel {
+    position: sticky;
+    top: 1.25rem;
   }
 
   .code-panel {

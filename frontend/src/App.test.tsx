@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
-import { OVERVIEW, READY } from './test-data'
+import { GUIDE, OVERVIEW, READY } from './test-data'
 import type { RepoStatus } from './types'
 
 type Answer = Partial<RepoStatus> | { http: number; code: string } | Error
@@ -9,11 +9,13 @@ type Answer = Partial<RepoStatus> | { http: number; code: string } | Error
 /** What the fake server answers, in order. The last answer is repeated. */
 let answers: Answer[]
 let posted: string[]
+let hasGuide: boolean
 
 beforeEach(() => {
   vi.useFakeTimers()
   answers = []
   posted = []
+  hasGuide = false
   vi.stubGlobal('fetch', vi.fn(fakeServer))
   window.history.replaceState(null, '', '/')
 })
@@ -27,7 +29,7 @@ afterEach(() => {
 async function fakeServer(url: string, init?: RequestInit): Promise<Response> {
   if (url.endsWith('/api/health')) return Response.json({ status: 'ok' })
   if (url.endsWith('/overview')) return Response.json(OVERVIEW)
-  if (url.endsWith('/guide')) return Response.json({ commit: 'x', guide: null })
+  if (url.endsWith('/guide')) return Response.json(hasGuide ? GUIDE : { ...GUIDE, guide: null })
   if (init?.method === 'POST') posted.push(JSON.parse(String(init.body)).url)
   const answer = answers.length > 1 ? answers.shift()! : answers[0]
   if (answer instanceof Error) throw answer
@@ -236,4 +238,93 @@ test('an update is followed while the chat stays', async () => {
   screen.getByRole('link', { name: '1234567' })
   expect(screen.queryByText(/Looking for new code/)).toBeNull()
   expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('My draft')
+})
+
+test('a shared link shows only the guide, and leads on to the repo', async () => {
+  answers = [READY]
+  hasGuide = true
+  await open('/guide/octocat/hello')
+
+  screen.getByText('Start here.')
+  expect(document.title).toBe('A guide to octocat/hello · Git Familiar')
+  expect(screen.queryByRole('textbox')).toBeNull() // No chat
+  expect(screen.queryByRole('heading', { name: 'Overview' })).toBeNull()
+
+  fireEvent.click(screen.getByRole('link', { name: 'Ask about the code' }))
+  await wait(0)
+  expect(window.location.pathname).toBe('/octocat/hello')
+  screen.getByRole('textbox')
+})
+
+test('after an update, a shared link offers to write the guide again', async () => {
+  answers = [READY]
+  await open('/guide/octocat/hello')
+
+  screen.getByRole('button', { name: 'Write the guide' })
+  expect(screen.queryByRole('button', { name: 'Share guide' })).toBeNull()
+})
+
+test('a shared link to an unknown repo leads to its page', async () => {
+  answers = [NOT_INDEXED]
+  await open('/guide/octocat/hello')
+
+  expect(window.location.pathname).toBe('/octocat/hello')
+  screen.getByRole('button', { name: 'Read this repo' })
+})
+
+test('a shared link can be opened again when the server is down', async () => {
+
+  answers = [OFFLINE]
+  await open('/guide/octocat/hello')
+  screen.getByRole('heading', { name: "Can't reach the server" })
+  answers = [READY]
+  hasGuide = true
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  await wait(0)
+  screen.getByText('Start here.')
+})
+
+test('the button copies the link, or shows it if that is not allowed', async () => {
+  answers = [READY]
+  hasGuide = true
+  const writeText = vi.fn<(text: string) => Promise<void>>(async () => {})
+  vi.stubGlobal('navigator', { clipboard: { writeText } })
+  await open('/octocat/hello')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Share guide' }))
+  await wait(0)
+  expect(writeText).toHaveBeenCalledWith('http://localhost:3000/guide/octocat/hello')
+  screen.getByText('Link copied')
+
+  writeText.mockRejectedValue(new Error('not allowed'))
+  fireEvent.click(screen.getByRole('button', { name: 'Share guide' }))
+  await wait(0)
+  screen.getByText('http://localhost:3000/guide/octocat/hello')
+})
+
+const ASLEEP: Answer = { http: 503, code: 'server_waking' }
+
+test('waits by itself until the server has woken up', async () => {
+  answers = [ASLEEP, ASLEEP, ASLEEP, ASLEEP, READY]
+  await open('/octocat/hello')
+  await wait(4500)
+  screen.getByText(/server is waking up/)
+  expect(screen.queryByRole('alert')).toBeNull()
+
+  await wait(4000)
+
+  screen.getByRole('heading', { name: 'What was read' })
+})
+
+test('gives up on a server that does not wake up, and can try again', async () => {
+  answers = [ASLEEP]
+  await open('/octocat/hello')
+  await wait(140_000)
+  expect(screen.queryByRole('alert')).toBeNull()
+
+  await wait(15_000)
+  screen.getByRole('heading', { name: 'The server is still asleep' })
+  const requests = vi.mocked(fetch).mock.calls.length
+  await wait(60_000)
+  expect(fetch).toHaveBeenCalledTimes(requests)
 })

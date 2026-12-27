@@ -2,6 +2,7 @@ import type { Citation, RepoGuide } from '../types'
 import { useGuide } from '../useGuide'
 import Cat from './Cat'
 import { Claims, Parts } from './Claims'
+import ShareButton from './ShareButton'
 
 interface Props {
   owner: string
@@ -21,7 +22,10 @@ export default function Guide({ owner, name, commit, open, onOpen }: Props) {
     <section className="guide">
       <h2>Guide</h2>
       {result.guide ? (
-        <GuideText commit={result.commit} guide={result.guide} open={open} onOpen={onOpen} />
+        <>
+          <ShareButton owner={owner} name={name} />
+          <GuideText commit={result.commit} guide={result.guide} open={open} onOpen={onOpen} />
+        </>
       ) : isWriting ? (
         <div className="searching" role="status">
           <Cat />
