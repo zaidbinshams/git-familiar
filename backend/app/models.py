@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from core.answers.models import Answer
 from core.contribute.models import Issue, Plan
+from core.diagram.models import Diagram
 from core.guide.models import Guide
 from core.overview.models import Overview
 
@@ -53,6 +54,14 @@ class RepoOverview(Overview):
 class RepoGuide(BaseModel):
     commit: str = Field(description="The version of the repo that the guide is about")
     guide: Guide | None = Field(description="Empty until someone asks for it")
+
+
+class RepoDiagram(BaseModel):
+    commit: str = Field(description="The version of the repo that the diagram is about")
+    is_drawn: bool = Field(description="False until someone asks for it")
+    diagram: Diagram | None = Field(
+        description="Empty if `is_drawn` is false, or if the repo is too small for one"
+    )
 
 
 class RepoIssues(BaseModel):

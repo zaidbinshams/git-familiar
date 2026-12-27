@@ -1,6 +1,6 @@
 // The shape of the API's answers. Keep in step with backend/app/models.py and
-// models.py in backend/core/answers/, backend/core/overview/, backend/core/guide/ and
-// backend/core/contribute/.
+// models.py in backend/core/answers/, backend/core/overview/, backend/core/guide/,
+// backend/core/diagram/ and backend/core/contribute/.
 
 export type RepoState =
   | 'queued'
@@ -117,6 +117,26 @@ export interface RepoGuide {
     /** The first one to read first */
     reading_order: Part[]
   } | null
+}
+
+export interface DiagramBox extends Claim {
+  name: string
+  /** Files and folders. Empty for a service outside the repo. */
+  paths: string[]
+}
+
+/** `start` uses `end`. Both are names of boxes. */
+export interface DiagramArrow extends Claim {
+  start: string
+  end: string
+}
+
+export interface RepoDiagram {
+  /** The version of the repo that the diagram is about. */
+  commit: string
+  is_drawn: boolean
+  /** Empty if it isn't drawn yet, or if the repo is too small for one. */
+  diagram: { boxes: DiagramBox[]; arrows: DiagramArrow[] } | null
 }
 
 export interface Issue {

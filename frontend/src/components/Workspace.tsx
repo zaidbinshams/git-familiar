@@ -4,6 +4,7 @@ import { useCodePanel } from '../useCodePanel'
 import { useOverview } from '../useOverview'
 import Chat from './Chat'
 import Contribute from './Contribute'
+import Diagram from './Diagram'
 import Guide from './Guide'
 import Overview from './Overview'
 import RepoSummary from './RepoSummary'
@@ -31,6 +32,13 @@ export default function Workspace({ status, onUpdating, children }: Props) {
         {/* Keeps its place behind the code, so that the page doesn't jump. */}
         <div className="about" style={{ visibility: open ? 'hidden' : undefined }}>
           <Guide
+            owner={owner}
+            name={name}
+            commit={status.details?.commit}
+            open={open}
+            onOpen={openCode}
+          />
+          <Diagram
             owner={owner}
             name={name}
             commit={status.details?.commit}

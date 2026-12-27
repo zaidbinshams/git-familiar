@@ -15,6 +15,8 @@ The free server sleeps when nobody visits, so the first page can take a minute o
   are organized. Plain code finds all of this, without AI.
 - **Guide:** what the project does, how it fits together, its key parts and what to read first. It has its
   own link to share.
+- **Architecture:** a diagram of the main parts. AI groups and names them, but every arrow is backed by a line
+  of code where one part uses the other.
 - **Chat:** ask about the code. Click a citation to see the lines, or open them on GitHub.
 - **First contribution:** open issues that nobody is assigned to, and where to begin with the one you pick.
 
@@ -66,6 +68,14 @@ false, and for 41 of them the cited lines show everything the claim says.
 
 The evaluation also led to better search: before, 26 of the 36 were good, now it is 31. In four guides, 53 of
 55 claims were right. [The method, every question and the limits of this test](docs/evaluation.md)
+
+### Why the arrows can be trusted
+
+A wrong arrow misleads more than a wrong sentence, so Gemini doesn't get to invent any. Plain code first finds
+which files really use each other: a line of one contains a name that the other defines, or the address of
+its web route. Gemini groups files into boxes and words the arrows, and each arrow must be backed by such a
+line. In diagrams of seven real repos, all 34 arrows showed a real connection.
+([`links.py`](backend/core/diagram/links.py))
 
 ## Built with
 

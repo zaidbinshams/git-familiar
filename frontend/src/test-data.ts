@@ -1,6 +1,6 @@
 // Shared by the tests. Not part of the website.
 
-import type { Answer, Issue, IssuePlan, Overview, RepoGuide, RepoStatus } from './types'
+import type { Answer, Issue, IssuePlan, Overview, RepoDiagram, RepoGuide, RepoStatus } from './types'
 
 export const READY: RepoStatus = {
   owner: 'octocat',
@@ -131,5 +131,21 @@ export const PLAN: IssuePlan = {
     goal: 'Login should work.',
     files: [{ path: 'src/app/login.py', text: 'It is here.', citations: [line('src/app/login.py', 2)] }],
     steps: [{ text: 'Run the test.', citations: [line('tests/test_login.py', 1)] }],
+  },
+}
+
+export const DIAGRAM: RepoDiagram = {
+  commit: 'abcdef1234567890',
+  is_drawn: true,
+  diagram: {
+    boxes: [
+      { name: 'Store', paths: ['src/db'], text: 'Saves.', citations: [line('src/db/store.py', 4)] },
+      { name: 'Login', paths: ['src/app'], text: 'Signs in.', citations: [line('src/app/login.py', 1)] },
+      { name: 'Mail service', paths: [], text: 'Sends.', citations: [line('src/app/mail.py', 9)] },
+    ],
+    arrows: [
+      { start: 'Login', end: 'Store', text: 'loads users from', citations: [line('src/app/login.py', 3)] },
+      { start: 'Login', end: 'Mail service', text: 'asks', citations: [line('src/app/mail.py', 9)] },
+    ],
   },
 }

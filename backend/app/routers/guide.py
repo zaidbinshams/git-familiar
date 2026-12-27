@@ -8,13 +8,10 @@ from app.deps import (
     GuideLimiterDep,
     GuidesDep,
     StorageDep,
-    find_saved,
+    find_downloaded,
 )
-from app.errors import RepoNotIndexed
 from app.models import ErrorResponse, RepoGuide
-from core.ingest.github import parse_repo_url
-from core.providers.base import Embedder
-from core.storage import Storage, StoredRepo
+from app.written import find_or_write
 
 router = APIRouter(prefix="/api/repos", tags=["guide"])
 
@@ -27,8 +24,9 @@ router = APIRouter(prefix="/api/repos", tags=["guide"])
 async def get_guide(
     owner: str, name: str, storage: StorageDep, embedder: EmbedderDep, guides: GuidesDep
 ) -> RepoGuide:
-    saved = await _find(owner, name, storage, embedder)
-    return RepoGuide(commit=saved.commit, guide=await guides.find(saved))
+    saved = await find_downloaded(owner, name, storage, embedder)
+    found = await guides.find(saved)
+    return RepoGuide(commit=saved.commit, guide=found.value if found else None)
 
 
 @router.post(
@@ -50,24 +48,6 @@ async def write_guide(
     Every claim comes with the file and lines it is based on. Takes up to a minute. A guide
     is only written once per version of a repo, so asking again returns the same one.
     """
-    saved = await _find(owner, name, storage, embedder)
-    guide = await guides.find(saved)
-    if guide is None and guides.is_writing(saved):
-        guide = await guides.write(saved)
-    if guide is None:
-        limiter.add(visitor)
-        try:
-            guide = await guides.write(saved)
-        except Exception:
-            limiter.undo(visitor)
-            raise
+    saved = await find_downloaded(owner, name, storage, embedder)
+    guide = await find_or_write(guides, saved, limiter, visitor)
     return RepoGuide(commit=saved.commit, guide=guide)
-
-
-async def _find(
-    owner: str, name: str, storage: Storage, embedder: Embedder
-) -> StoredRepo:
-    saved = await find_saved(parse_repo_url(f"{owner}/{name}"), storage, embedder)
-    if saved is None:
-        raise RepoNotIndexed()
-    return saved

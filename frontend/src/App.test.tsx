@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
-import { GUIDE, OVERVIEW, READY } from './test-data'
+import { DIAGRAM, GUIDE, OVERVIEW, READY } from './test-data'
 import type { RepoStatus } from './types'
 
 type Answer = Partial<RepoStatus> | { http: number; code: string } | Error
@@ -29,6 +29,7 @@ afterEach(() => {
 async function fakeServer(url: string, init?: RequestInit): Promise<Response> {
   if (url.endsWith('/api/health')) return Response.json({ status: 'ok' })
   if (url.endsWith('/overview')) return Response.json(OVERVIEW)
+  if (url.endsWith('/diagram')) return Response.json({ ...DIAGRAM, is_drawn: false, diagram: null })
   if (url.endsWith('/guide')) return Response.json(hasGuide ? GUIDE : { ...GUIDE, guide: null })
   if (init?.method === 'POST') posted.push(JSON.parse(String(init.body)).url)
   const answer = answers.length > 1 ? answers.shift()! : answers[0]

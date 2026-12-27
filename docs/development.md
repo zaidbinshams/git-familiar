@@ -13,7 +13,7 @@ How to try each part from the terminal, and which limits there are. For the setu
   | `chunking.py`, `indexing.py`, `storage.py` | split the files, embed the chunks and save them |
   | `search.py`, `keywords.py` | find the chunks for a question |
   | `answers/` | write and check answers |
-  | `overview/`, `guide/`, `contribute/` | the other parts of a repo's page |
+  | `overview/`, `guide/`, `diagram/`, `contribute/` | the other parts of a repo's page |
   | `providers/` | Gemini, behind a small interface |
 
 - `backend/app/` is the API, a thin layer on top.
@@ -46,6 +46,7 @@ After that, these work for the repo:
 | `.venv/bin/python -m scripts.search_repo pallets/click "how are options parsed?"` | shows the closest code, without an answer |
 | `.venv/bin/python -m scripts.ask_repo pallets/click "how are options parsed?"` | answers a question |
 | `.venv/bin/python -m scripts.write_guide pallets/click` | writes a guide |
+| `.venv/bin/python -m scripts.draw_diagram pallets/click` | lists the boxes and arrows of a diagram |
 | `.venv/bin/python -m scripts.plan_issue pallets/click` | lists open issues; add a number to plan one |
 | `.venv/bin/python -m scripts.evaluate` | runs the [evaluation](evaluation.md) |
 
@@ -60,6 +61,7 @@ These keep a public demo within the free tiers. Change them in `backend/.env`, w
 | --- | --- |
 | New repos per visitor | 5 an hour |
 | New guides per visitor | 5 an hour |
+| New diagrams per visitor | 5 an hour |
 | Questions and contribution plans per visitor | 30 an hour |
 | Parts read, for everyone together | 800 a day, so that questions keep working |
 | Before a saved repo can be checked for new code | 24 hours |

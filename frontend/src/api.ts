@@ -5,6 +5,7 @@ import type {
   Issue,
   IssuePlan,
   Overview,
+  RepoDiagram,
   RepoFile,
   RepoGuide,
   RepoStatus,
@@ -62,6 +63,23 @@ export function writeGuide(
   signal?: AbortSignal,
 ): Promise<RepoGuide> {
   return post(`${repoPath(owner, name)}/guide`, {}, signal)
+}
+
+export function getDiagram(
+  owner: string,
+  name: string,
+  signal?: AbortSignal,
+): Promise<RepoDiagram> {
+  return callApi(`${repoPath(owner, name)}/diagram`, { signal })
+}
+
+/** Takes up to a minute. If there is a diagram already, it is returned at once. */
+export function drawDiagram(
+  owner: string,
+  name: string,
+  signal?: AbortSignal,
+): Promise<RepoDiagram> {
+  return post(`${repoPath(owner, name)}/diagram`, {}, signal)
 }
 
 /** A few open issues that nobody is assigned to, those for beginners first. */

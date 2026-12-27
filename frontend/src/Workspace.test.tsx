@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import Workspace from './components/Workspace'
-import { ANSWER, GUIDE, ISSUES, OVERVIEW, PLAN, READY } from './test-data'
+import { ANSWER, DIAGRAM, GUIDE, ISSUES, OVERVIEW, PLAN, READY } from './test-data'
 import type { Answer, RepoStatus } from './types'
 
 const FILES: Record<string, string> = {
@@ -21,6 +21,7 @@ let overview: () => Promise<Response>
 let write: () => Promise<Response>
 /** Whether it has one already. */
 let hasGuide: boolean
+let draw: () => Promise<Response>
 let issues: () => Promise<Response>
 let plan: (address: string) => Promise<Response>
 
@@ -33,10 +34,13 @@ beforeEach(() => {
   overview = async () => Response.json(OVERVIEW)
   write = async () => Response.json(GUIDE)
   hasGuide = false
+  draw = async () => Response.json(DIAGRAM)
   issues = async () => Response.json({ issues: ISSUES })
   plan = async () => Response.json(PLAN)
   vi.stubGlobal('fetch', vi.fn(fakeServer))
-  Element.prototype.scrollIntoView = vi.fn() // Missing in the test browser
+  // Missing in the test browser
+  Element.prototype.scrollIntoView = vi.fn()
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
 })
 
 afterEach(() => {
@@ -53,6 +57,10 @@ async function fakeServer(address: string, init?: RequestInit): Promise<Response
   if (url.pathname.endsWith('/overview')) return overview()
   if (url.pathname.endsWith('/issues')) return issues()
   if (url.pathname.endsWith('/plan')) return plan(url.pathname)
+  if (url.pathname.endsWith('/diagram')) {
+    if (init?.method === 'POST') return draw()
+    return Response.json({ ...DIAGRAM, is_drawn: false, diagram: null })
+  }
   if (url.pathname.endsWith('/guide')) {
     if (init?.method === 'POST') return write()
     return Response.json(hasGuide ? GUIDE : { ...GUIDE, guide: null })
@@ -409,4 +417,39 @@ test('problems with issues and plans can be tried again', async () => {
   plan = async () => Response.json(PLAN)
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
   await screen.findByText('Login should work.')
+})
+
+test('the architecture is drawn when someone asks, and leads to the code', async () => {
+  const { container } = render(<Workspace status={READY} onUpdating={() => {}} />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Draw the architecture' }))
+  screen.getByText('Following the code from part to part…')
+
+  await screen.findByText('loads users from', { exact: false })
+  const rows = [...container.querySelectorAll('.row')].map((row) =>
+    [...row.querySelectorAll('strong')].map((name) => name.textContent),
+  )
+  expect(rows).toEqual([['Login'], ['Store', 'Mail service']]) // What uses others is above
+  expect(container.querySelectorAll('.drawing svg > path')).toHaveLength(2)
+
+  // Each entry of the list shows which arrow it is.
+  fireEvent.focus(screen.getByRole('button', { name: 'app/login.py:3' }))
+  expect(container.querySelectorAll('.drawing svg > .active')).toHaveLength(1)
+  expect(container.querySelectorAll('.box.active')).toHaveLength(2)
+
+  fireEvent.click(screen.getByRole('button', { name: /^Login/ }))
+  await screen.findByLabelText('Line 1 of src/app/login.py')
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  fireEvent.click(screen.getByRole('button', { name: 'app/login.py:3' }))
+  await screen.findByLabelText('Line 3 of src/app/login.py')
+})
+
+test('says so when a repo is too small for a diagram, or drawing fails', async () => {
+  draw = async () => Response.json({ code: 'ai_busy', message: 'Busy.' }, { status: 503 })
+  render(<Workspace status={READY} onUpdating={() => {}} />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Draw the architecture' }))
+  await screen.findByText('Busy.')
+
+  draw = async () => Response.json({ ...DIAGRAM, diagram: null })
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  await screen.findByText(/too few connected parts/)
 })

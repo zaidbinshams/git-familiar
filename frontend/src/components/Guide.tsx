@@ -1,8 +1,16 @@
 import type { Citation, RepoGuide } from '../types'
-import { useGuide } from '../useGuide'
+import { getGuide, writeGuide } from '../api'
+import { useWritten } from '../useWritten'
 import Cat from './Cat'
 import { Claims, Parts } from './Claims'
 import ShareButton from './ShareButton'
+
+const SOURCE = {
+  get: getGuide,
+  write: writeGuide,
+  isWritten: (result: RepoGuide) => result.guide !== null,
+  nothing: { commit: '', guide: null },
+}
 
 interface Props {
   owner: string
@@ -15,7 +23,7 @@ interface Props {
 
 /** A guide for someone who is new to the repo. Gemini writes it when a visitor asks. */
 export default function Guide({ owner, name, commit, open, onOpen }: Props) {
-  const { result, isWriting, problem, write } = useGuide(owner, name, commit)
+  const { result, isWriting, problem, write } = useWritten(SOURCE, owner, name, commit)
   if (!result) return null
 
   return (

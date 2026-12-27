@@ -73,7 +73,7 @@ def choose_passages(files: list[SourceFile], size: ChunkSize = ChunkSize()) -> l
             if chunk.start_line <= line <= chunk.end_line
         )
 
-    important = _by_importance(files)
+    important = code_by_importance(files)
     code = [chunk for file in important for chunk in chunks[file.path]]
     if code:
         keywords = KeywordIndex(code)
@@ -92,7 +92,7 @@ def choose_passages(files: list[SourceFile], size: ChunkSize = ChunkSize()) -> l
     return _within_limits(wanted)
 
 
-def _by_importance(files: list[SourceFile]) -> list[SourceFile]:
+def code_by_importance(files: list[SourceFile]) -> list[SourceFile]:
     """Code files, those that most others import first.
 
     Each folder gets a share of the first places that fits its size. Otherwise the helpers

@@ -67,6 +67,12 @@ CREATE TABLE IF NOT EXISTS guides (
 )
 """,
     """
+CREATE TABLE IF NOT EXISTS diagrams (
+    repo_id INTEGER PRIMARY KEY,
+    diagram TEXT NOT NULL  -- JSON, see core/diagram/models.py. "null" if there is none
+)
+""",
+    """
 CREATE TABLE IF NOT EXISTS embedded_per_day (
     day    TEXT PRIMARY KEY,
     chunks INTEGER NOT NULL
@@ -290,19 +296,31 @@ class Storage:
         return [SourceFile(path, text, len(text.encode())) for path, text in rows]
 
     def save_guide(self, repo_id: int, guide: str) -> None:
-        """Does nothing if the repo was updated or deleted in the meantime."""
-        with self._open() as db:
-            db.execute(
-                "INSERT OR REPLACE INTO guides (repo_id, guide)"
-                " SELECT id, ? FROM repos WHERE id = ?",
-                (guide, repo_id),
-            )
+        self._save_for_repo("guides (repo_id, guide)", repo_id, guide)
 
     def read_guide(self, repo_id: int) -> str | None:
+        return self._read_for_repo("SELECT guide FROM guides", repo_id)
+
+    def save_diagram(self, repo_id: int, diagram: str) -> None:
+        self._save_for_repo("diagrams (repo_id, diagram)", repo_id, diagram)
+
+    def read_diagram(self, repo_id: int) -> str | None:
+        return self._read_for_repo("SELECT diagram FROM diagrams", repo_id)
+
+    def _save_for_repo(self, target: str, repo_id: int, text: str) -> None:
+        """Does nothing if the repo was updated or deleted in the meantime.
+
+        `target` becomes part of the command, so it must never come from a user.
+        """
         with self._open() as db:
-            row = db.execute(
-                "SELECT guide FROM guides WHERE repo_id = ?", (repo_id,)
-            ).fetchone()
+            db.execute(
+                f"INSERT OR REPLACE INTO {target} SELECT id, ? FROM repos WHERE id = ?",
+                (text, repo_id),
+            )
+
+    def _read_for_repo(self, select: str, repo_id: int) -> str | None:
+        with self._open() as db:
+            row = db.execute(f"{select} WHERE repo_id = ?", (repo_id,)).fetchone()
         return row[0] if row else None
 
     @contextmanager
@@ -415,4 +433,5 @@ def _delete_versions(db: Any, repo: RepoName, keep_ids: list[int]) -> None:
     db.execute(f"DELETE FROM chunks WHERE repo_id IN ({ids})", values)
     db.execute(f"DELETE FROM files WHERE repo_id IN ({ids})", values)
     db.execute(f"DELETE FROM guides WHERE repo_id IN ({ids})", values)
+    db.execute(f"DELETE FROM diagrams WHERE repo_id IN ({ids})", values)
     db.execute(f"DELETE FROM repos WHERE id IN ({ids})", values)

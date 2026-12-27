@@ -91,6 +91,33 @@ was compared with the lines it cites:
 
 Every guide is written anew, so another one can have other mistakes. The website says so above each guide.
 
+## The architecture diagrams
+
+Diagrams were drawn for eight repos, and each arrow was compared with the line behind it:
+
+| Repo | Language | Arrows | Real connection | The line shows it |
+| --- | --- | --- | --- | --- |
+| `gorilla/mux` | Go | 4 | 4 | 4 |
+| `pallets/flask` | Python | 4 | 4 | 4 |
+| `zaidbinshams/delete-your-github` | Python, TypeScript | 8 | 8 | 8 |
+| `zaidbinshams/git-familiar` | Python, TypeScript | 4 | 4 | 3 |
+| `charmbracelet/glow` | Go | 9 | 9 | 9 |
+| `spring-projects/spring-petclinic` | Java | 2 | 2 | 2 |
+| `expressjs/express` | JavaScript | 3 | 3 | 3 |
+| `expressjs/cors` | JavaScript | no diagram | | |
+| **Together** | | **34** | **34** | **33** |
+
+`cors` has a single file with code, so it rightly gets no diagram.
+
+- **What changed because of it:** at first, Gemini suggested arrows and code only checked them. That lost many
+  real ones. In `express`, three arrows were nonsense, because `.slice()` matched a variable named `slice`.
+  Now code finds the connections first, and only counts names that a file imports or calls.
+- **What this doesn't show:** how complete a diagram is. The one of `git-familiar` leaves out the arrow from
+  the API to the core. The words on an arrow come from AI and can say too much: "loads and saves" when that
+  part only loads.
+- The rules were improved with these repos, so they are not an independent test. `express` was drawn once
+  more after its last fix. Every drawing is a bit different: another one can choose other boxes.
+
 ## The contribution plans
 
 Plans were made for all 13 issues that the website listed for three of the repos on 2026-12-26.

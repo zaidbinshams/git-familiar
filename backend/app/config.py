@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     # Per visitor. Opening a repo or a guide that is ready doesn't count.
     new_repos_per_hour: int = 5
     guides_per_hour: int = 5
+    diagrams_per_hour: int = 5
     questions_per_hour: int = 30
 
     # For all visitors together. Gemini's free tier allows 1,000 texts a day, and every

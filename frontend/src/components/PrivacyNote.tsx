@@ -19,8 +19,8 @@ export default function PrivacyNote() {
         </li>
         <li>
           Your questions are not saved. The hosts, Cloudflare and Render, process your IP address to
-          deliver the site. To limit new repos, guides and questions per visitor, the server also
-          remembers it for up to an hour, in memory only.
+          deliver the site. To limit new repos, guides, diagrams and questions per visitor, the
+          server also remembers it for up to an hour, in memory only.
         </li>
         <li>
           To have a repo of yours removed, open an{' '}
