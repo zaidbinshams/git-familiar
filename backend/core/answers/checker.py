@@ -43,14 +43,14 @@ def check_claim(
         citation = _check_citation(draft_citation, passages)
         if citation and citation not in citations:
             citations.append(citation)
-    if text and citations and _names_exist(text, known_words):
+    if text and citations and names_exist(text, known_words):
         return Claim(text=text, citations=citations)
     return None
 
 
-def words_in(passages: Iterable[Chunk], paths: Iterable[str] = ()) -> set[str]:
-    """Every word that a claim may use as a name."""
-    return _words(" ".join([*(f"{p.path} {p.text}" for p in passages), *paths]))
+def words_in(passages: Iterable[Chunk], others: Iterable[str] = ()) -> set[str]:
+    """Every word that a claim may use as a name. `others` can be paths, for example."""
+    return _words(" ".join([*(f"{p.path} {p.text}" for p in passages), *others]))
 
 
 def _check_citation(citation: DraftCitation, passages: list[Chunk]) -> Citation | None:
@@ -67,7 +67,7 @@ def _check_citation(citation: DraftCitation, passages: list[Chunk]) -> Citation 
     )
 
 
-def _names_exist(text: str, known_words: set[str]) -> bool:
+def names_exist(text: str, known_words: set[str]) -> bool:
     """Compare word by word, so that `Limiter.add()` is fine if both parts exist."""
     return all(_words(name) <= known_words for name in NAME_IN_TEXT.findall(text))
 

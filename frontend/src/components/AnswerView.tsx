@@ -1,6 +1,6 @@
 import type { Answer, Citation } from '../types'
 import Citations from './Citations'
-import RichText from './RichText'
+import { Claims } from './Claims'
 
 const CLOSEST_SHOWN = 3
 
@@ -27,12 +27,5 @@ export default function AnswerView({ answer, open, onOpen }: Props) {
     )
   }
 
-  return answer.claims.map((claim, index) => (
-    <div className="claim" key={index}>
-      <p>
-        <RichText text={claim.text} />
-      </p>
-      <Citations citations={claim.citations} {...shared} />
-    </div>
-  ))
+  return <Claims items={answer.claims} {...shared} />
 }

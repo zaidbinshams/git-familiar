@@ -373,32 +373,32 @@ dl ul {
   margin-top: 0.75rem;
 }
 
-.guide h4 {
+.parts {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.parts h4 {
   margin: 0;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-.guide ul,
-.guide ol {
-  display: grid;
-  gap: 1.25rem;
-  padding: 0;
-  list-style: none;
-}
-
-.guide ol {
+ol.parts {
   counter-reset: step;
 }
 
 /* The numbers matter here: this is the order to read in. */
-.guide ol li {
+ol.parts li {
   position: relative;
   counter-increment: step;
   padding-left: 2.25rem;
 }
 
-.guide ol li::before {
+ol.parts li::before {
   content: counter(step);
   position: absolute;
   left: 0;
@@ -406,11 +406,46 @@ dl ul {
   color: var(--muted);
 }
 
+.issues {
+  display: grid;
+  gap: 1.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issues > li {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.issues h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+
+.plan {
+  margin-top: 1rem;
+}
+
+.plan > .muted {
+  margin-top: 0.5rem;
+}
+
+.plan > h4 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1rem;
+}
+
+.contribute .quiet,
 .guide button:not(.citation) {
   margin-top: 1rem;
 }
 
 .guide .muted,
+.contribute .muted,
 .overview .muted {
   font-size: 0.9375rem;
 }
@@ -466,6 +501,7 @@ dl ul {
 
 .overview .script {
   font-size: 0.8125rem;
+  white-space: pre-wrap;
 }
 
 .overview .folders .folders {
@@ -517,6 +553,7 @@ article h2 {
 
 article code,
 .guide code,
+.contribute code,
 .overview code {
   padding: 0.0625em 0.3em;
   border-radius: 4px;

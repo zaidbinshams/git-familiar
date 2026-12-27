@@ -53,6 +53,7 @@ Paste these straight into the dashboards below. They never go into the repo.
    | `PROXY_SECRET` | the proxy secret |
    | `TURSO_DATABASE_URL` | the database URL |
    | `TURSO_AUTH_TOKEN` | the database token |
+   | `GITHUB_TOKEN` | optional, see `backend/.env.example`: more searches for open issues |
 
 4. Create the service. When it is live, check these two addresses:
    - `https://<service>.onrender.com/api/health` shows `{"status":"ok"}`

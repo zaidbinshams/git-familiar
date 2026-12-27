@@ -91,6 +91,24 @@ was compared with the lines it cites:
 
 Every guide is written anew, so another one can have other mistakes. The website says so above each guide.
 
+## The contribution plans
+
+Plans were made for all 13 issues that the website listed for three of the repos on 2026-12-26.
+`delete-your-github` had no open issues.
+
+| Repo | Issues | Plan with the right code | Question, so no plan |
+| --- | --- | --- | --- |
+| `gorilla/mux` | 6 | 3 | 3 |
+| `expressjs/cors` | 6 | 5 | 1 |
+| `pallets/flask` | 1 | 1 | 0 |
+
+"The right code" means that the plan names the function or section that the issue is about. Whether a change
+there is the best solution was not checked.
+
+In a first try with the same issues, "Is gorilla/mux still maintained?" got a plan too, and one plan named
+only the test and not the code. So Gemini now has to say first whether an issue asks for a change, and it
+gets 20 passages instead of 12. Because of that, these 13 issues are not an independent test.
+
 ## Every question of the last run
 
 The full answers with their citations are in [`results.json`](../backend/evaluation/results.json).

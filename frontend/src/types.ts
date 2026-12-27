@@ -1,5 +1,6 @@
 // The shape of the API's answers. Keep in step with backend/app/models.py and
-// models.py in backend/core/answers/, backend/core/overview/ and backend/core/guide/.
+// models.py in backend/core/answers/, backend/core/overview/, backend/core/guide/ and
+// backend/core/contribute/.
 
 export type RepoState =
   | 'queued'
@@ -101,7 +102,7 @@ export interface Overview {
 }
 
 /** A file or folder, and what there is to know about it. */
-export interface GuidePart extends Claim {
+export interface Part extends Claim {
   path: string
 }
 
@@ -112,10 +113,26 @@ export interface RepoGuide {
   guide: {
     summary: Claim[]
     architecture: Claim[]
-    key_parts: GuidePart[]
+    key_parts: Part[]
     /** The first one to read first */
-    reading_order: GuidePart[]
+    reading_order: Part[]
   } | null
+}
+
+export interface Issue {
+  number: number
+  title: string
+  labels: string[]
+  comment_count: number
+  created_at: string
+  is_for_beginners: boolean
+}
+
+export interface IssuePlan {
+  /** The version of the repo that the plan is about. */
+  commit: string
+  /** Empty if the issue is a question or not about this code. */
+  plan: { goal: string; files: Part[]; steps: Claim[] } | null
 }
 
 export interface RepoFile {

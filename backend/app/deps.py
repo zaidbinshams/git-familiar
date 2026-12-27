@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import Depends, Request
 
 from app.cache import RepoCache
+from app.contributions import Contributions
 from app.guides import Guides
 from app.jobs import IndexingJobs
 from app.rate_limit import RateLimiter
@@ -45,6 +46,10 @@ def get_guides(request: Request) -> Guides:
     return request.app.state.guides
 
 
+def get_contributions(request: Request) -> Contributions:
+    return request.app.state.contributions
+
+
 def get_guide_limiter(request: Request) -> RateLimiter:
     return request.app.state.guide_limiter
 
@@ -63,6 +68,7 @@ JobsDep = Annotated[IndexingJobs, Depends(get_jobs)]
 IndexesDep = Annotated[RepoCache[ChunkIndex], Depends(get_indexes)]
 OverviewsDep = Annotated[RepoCache[Overview], Depends(get_overviews)]
 GuidesDep = Annotated[Guides, Depends(get_guides)]
+ContributionsDep = Annotated[Contributions, Depends(get_contributions)]
 GuideLimiterDep = Annotated[RateLimiter, Depends(get_guide_limiter)]
 AnswererDep = Annotated[Answerer, Depends(get_answerer)]
 RepoLimiterDep = Annotated[RateLimiter, Depends(get_repo_limiter)]

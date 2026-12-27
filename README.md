@@ -5,9 +5,6 @@ point to the exact files and lines.
 
 **[Try it live](https://gitfamiliar.pages.dev)**
 
-> **In progress.** You can paste a repo, get an overview and a guide to it, and ask questions. Every fact
-> and every claim links to lines in the code. Still to come: ideas for a first contribution.
-
 ## Run it locally
 
 You need Python 3.14 and Node 24.
@@ -84,7 +81,7 @@ These keep a public demo within the free tiers. Change them in `backend/.env`.
 | --- | --- |
 | New repos per visitor | 5 an hour |
 | New guides per visitor | 5 an hour |
-| Questions per visitor | 30 an hour |
+| Questions and contribution plans per visitor | 30 an hour |
 | Parts read, for everyone together | 800 a day, so that questions keep working |
 
 Visitors are told apart by their IP address, which is kept in memory for up to an hour.
@@ -115,6 +112,21 @@ the same checks as an answer. To write one in the terminal, for a repo that has 
 ```bash
 .venv/bin/python -m scripts.write_guide pallets/click
 ```
+
+## A first contribution
+
+Another click finds up to six open issues that nobody is assigned to. Those with a label such as "good first
+issue" come first. For the issue you pick, Gemini gets its text and the code that fits it, and suggests which
+files to read and where to begin. It checks first whether the issue asks for a change at all: questions get
+no plan. The plan goes through the same checks as an answer, and the page says that it is only a suggestion.
+
+```bash
+.venv/bin/python -m scripts.plan_issue gorilla/mux
+.venv/bin/python -m scripts.plan_issue gorilla/mux 781
+```
+
+GitHub allows 10 of these searches a minute without a token. An optional `GITHUB_TOKEN` in `backend/.env`
+raises that to 30.
 
 ## Ask a question
 
@@ -156,7 +168,8 @@ The 5 misses were incomplete, or said "it doesn't do that" instead of "not found
 was false, and for 41 of them the cited lines show everything the claim says.
 [Every question, the method and what changed because of it](docs/evaluation.md)
 
-Four guides were checked the same way: 53 of their 55 claims were right, and 2 had a wrong detail.
+Four guides were checked the same way: 53 of their 55 claims were right, and 2 had a wrong detail. Of 13
+real issues, 9 got a plan that led to the right code, and the 4 that were questions got none.
 
 ## Tests
 

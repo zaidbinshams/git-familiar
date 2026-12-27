@@ -27,6 +27,9 @@ class Settings(BaseSettings):
         "gemini-helium",
     ]
 
+    # Optional. Raises GitHub's limit for finding issues from 10 to 30 searches a minute.
+    github_token: SecretStr = SecretStr("")
+
     # Where indexed repos are saved: Turso if set, otherwise a local file.
     turso_database_url: str = ""
     turso_auth_token: SecretStr = SecretStr("")

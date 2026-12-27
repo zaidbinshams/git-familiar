@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import Workspace from './components/Workspace'
-import { ANSWER, GUIDE, OVERVIEW, READY } from './test-data'
+import { ANSWER, GUIDE, ISSUES, OVERVIEW, PLAN, READY } from './test-data'
 import type { Answer, RepoStatus } from './types'
 
 const FILES: Record<string, string> = {
@@ -21,6 +21,8 @@ let overview: () => Promise<Response>
 let write: () => Promise<Response>
 /** Whether it has one already. */
 let hasGuide: boolean
+let issues: () => Promise<Response>
+let plan: (address: string) => Promise<Response>
 
 beforeEach(() => {
   questions = []
@@ -31,6 +33,8 @@ beforeEach(() => {
   overview = async () => Response.json(OVERVIEW)
   write = async () => Response.json(GUIDE)
   hasGuide = false
+  issues = async () => Response.json({ issues: ISSUES })
+  plan = async () => Response.json(PLAN)
   vi.stubGlobal('fetch', vi.fn(fakeServer))
   Element.prototype.scrollIntoView = vi.fn() // Missing in the test browser
 })
@@ -47,6 +51,8 @@ async function fakeServer(address: string, init?: RequestInit): Promise<Response
     return answer()
   }
   if (url.pathname.endsWith('/overview')) return overview()
+  if (url.pathname.endsWith('/issues')) return issues()
+  if (url.pathname.endsWith('/plan')) return plan(url.pathname)
   if (url.pathname.endsWith('/guide')) {
     if (init?.method === 'POST') return write()
     return Response.json(hasGuide ? GUIDE : { ...GUIDE, guide: null })
@@ -347,4 +353,60 @@ test('writing goes on when the repo becomes ready meanwhile', async () => {
   finish()
 
   await screen.findByText('It has one step.')
+})
+
+test('an issue gets a plan that leads to the code', async () => {
+  const planned: string[] = []
+  plan = async (address) => {
+    planned.push(address)
+    return Response.json(PLAN)
+  }
+  render(<Workspace status={READY} onUpdating={() => {}} />)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Find open issues' }))
+  const link = await screen.findByRole('link', { name: 'Fix sign_in' })
+  expect(link.getAttribute('href')).toBe('https://github.com/octocat/hello/issues/7')
+  screen.getByText(/#7 · opened .* · 1 comment · good first issue/)
+
+  fireEvent.click(screen.getAllByRole('button', { name: 'Where do I begin?' })[0])
+  await screen.findByText('Login should work.')
+  screen.getByText(/Nobody from the project has checked it/)
+  expect(planned).toEqual(['/api/repos/octocat/hello/issues/7/plan'])
+  expect(screen.getAllByRole('button', { name: 'Where do I begin?' })).toHaveLength(1)
+
+  const files = screen.getByRole('heading', { name: 'Files to read' }).nextElementSibling!
+  fireEvent.click(within(files as HTMLElement).getByRole('button', { name: 'app/login.py:2' }))
+  await screen.findByLabelText('Line 2 of src/app/login.py')
+})
+
+test('says so when there is no plan or no issue', async () => {
+  plan = async () => Response.json({ ...PLAN, plan: null })
+  render(<Workspace status={READY} onUpdating={() => {}} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Find open issues' }))
+  fireEvent.click((await screen.findAllByRole('button', { name: 'Where do I begin?' }))[1])
+  await screen.findByText(/looks like a question/)
+  cleanup()
+
+  issues = async () => Response.json({ issues: [] })
+  render(<Workspace status={READY} onUpdating={() => {}} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Find open issues' }))
+  await screen.findByText(/no open issue/)
+})
+
+test('problems with issues and plans can be tried again', async () => {
+  const busy = async () => Response.json({ code: 'x', message: 'Too many.' }, { status: 502 })
+  issues = busy
+  plan = busy
+  render(<Workspace status={READY} onUpdating={() => {}} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Find open issues' }))
+  await screen.findByText('Too many.')
+
+  issues = async () => Response.json({ issues: ISSUES })
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  fireEvent.click((await screen.findAllByRole('button', { name: 'Where do I begin?' }))[0])
+  await screen.findByText('Too many.')
+
+  plan = async () => Response.json(PLAN)
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  await screen.findByText('Login should work.')
 })

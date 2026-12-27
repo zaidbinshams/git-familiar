@@ -3,6 +3,7 @@ import type { Citation, RepoStatus } from '../types'
 import { useOverview } from '../useOverview'
 import Chat from './Chat'
 import CodePanel from './CodePanel'
+import Contribute from './Contribute'
 import Guide from './Guide'
 import Overview from './Overview'
 import RepoSummary from './RepoSummary'
@@ -60,6 +61,15 @@ export default function Workspace({ status, onUpdating, children }: Props) {
                 Load the overview again
               </button>
             </section>
+          )}
+          {/* Finding the code for an issue uses the search, like a question. */}
+          {status.state === 'ready' && (
+            <Contribute
+              owner={owner}
+              name={name}
+              open={open?.citation ?? null}
+              onOpen={openCode}
+            />
           )}
           <RepoSummary status={status} onUpdating={onUpdating} />
         </div>

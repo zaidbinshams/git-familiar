@@ -1,8 +1,7 @@
-import type { Citation, Claim, GuidePart, RepoGuide } from '../types'
+import type { Citation, RepoGuide } from '../types'
 import { useGuide } from '../useGuide'
 import Cat from './Cat'
-import Citations from './Citations'
-import RichText from './RichText'
+import { Claims, Parts } from './Claims'
 
 interface Props {
   owner: string
@@ -49,25 +48,6 @@ type TextProps = { commit: string; guide: NonNullable<RepoGuide['guide']> } & Pi
 
 function GuideText({ commit, guide, open, onOpen }: TextProps) {
   const shared = { commit, open, onOpen }
-  const claims = (items: Claim[]) =>
-    items.map((claim, index) => (
-      <div className="claim" key={index}>
-        <p>
-          <RichText text={claim.text} />
-        </p>
-        <Citations citations={claim.citations} {...shared} />
-      </div>
-    ))
-  const parts = (items: GuidePart[]) =>
-    items.map((part) => (
-      <li key={part.path}>
-        <h4 className="code">{part.path}</h4>
-        <p>
-          <RichText text={part.text} />
-        </p>
-        <Citations citations={part.citations} {...shared} />
-      </li>
-    ))
 
   return (
     <>
@@ -75,23 +55,23 @@ function GuideText({ commit, guide, open, onOpen }: TextProps) {
         Written by AI, so it can contain mistakes. Each part links to the lines it is based on.
       </p>
       <h3>What it does</h3>
-      {claims(guide.summary)}
+      <Claims items={guide.summary} {...shared} />
       {guide.architecture.length > 0 && (
         <>
           <h3>How it fits together</h3>
-          {claims(guide.architecture)}
+          <Claims items={guide.architecture} {...shared} />
         </>
       )}
       {guide.key_parts.length > 0 && (
         <>
           <h3>Key parts</h3>
-          <ul>{parts(guide.key_parts)}</ul>
+          <Parts items={guide.key_parts} {...shared} />
         </>
       )}
       {guide.reading_order.length > 0 && (
         <>
           <h3>What to read first</h3>
-          <ol>{parts(guide.reading_order)}</ol>
+          <Parts items={guide.reading_order} isInOrder {...shared} />
         </>
       )}
     </>

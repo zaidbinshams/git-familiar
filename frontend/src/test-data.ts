@@ -1,6 +1,6 @@
 // Shared by the tests. Not part of the website.
 
-import type { Answer, Overview, RepoGuide, RepoStatus } from './types'
+import type { Answer, Issue, IssuePlan, Overview, RepoGuide, RepoStatus } from './types'
 
 export const READY: RepoStatus = {
   owner: 'octocat',
@@ -103,5 +103,33 @@ export const GUIDE: RepoGuide = {
       { path: 'src/app/login.py', text: 'Start here.', citations: [line('src/app/login.py', 3)] },
       { path: 'setup.py', text: 'Then this.', citations: [line('setup.py', 1)] },
     ],
+  },
+}
+
+export const ISSUES: Issue[] = [
+  {
+    number: 7,
+    title: 'Fix `sign_in`',
+    labels: ['good first issue'],
+    comment_count: 1,
+    created_at: '2026-01-15T10:00:00Z',
+    is_for_beginners: true,
+  },
+  {
+    number: 9,
+    title: 'Is this alive?',
+    labels: [],
+    comment_count: 0,
+    created_at: '2026-01-15T10:00:00Z',
+    is_for_beginners: false,
+  },
+]
+
+export const PLAN: IssuePlan = {
+  commit: 'abcdef1234567890',
+  plan: {
+    goal: 'Login should work.',
+    files: [{ path: 'src/app/login.py', text: 'It is here.', citations: [line('src/app/login.py', 2)] }],
+    steps: [{ text: 'Run the test.', citations: [line('tests/test_login.py', 1)] }],
   },
 }

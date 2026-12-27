@@ -25,6 +25,14 @@ class RepoNotReady(Exception):
         super().__init__("This repo is still being indexed. Try again in a few minutes.")
 
 
+class IssueNotFound(Exception):
+    def __init__(self):
+        super().__init__(
+            "This issue is not in the list any more. Someone may have closed it or started"
+            " to work on it."
+        )
+
+
 class FileNotRead(Exception):
     def __init__(self):
         super().__init__("This file is not among the files that were read.")
@@ -42,6 +50,7 @@ class RepoUpdated(Exception):
 # listed uses the entry of its parent class.
 KNOWN_ERRORS: dict[type[Exception], tuple[int, str]] = {
     RepoNotIndexed: (404, "repo_not_indexed"),
+    IssueNotFound: (404, "issue_not_found"),
     FileNotRead: (404, "file_not_read"),
     RepoNotReady: (409, "repo_not_ready"),
     RepoUpdated: (409, "repo_updated"),
