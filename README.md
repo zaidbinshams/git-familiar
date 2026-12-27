@@ -1,186 +1,133 @@
 # Git Familiar
 
-Paste a public GitHub repo and get to know its code: an onboarding map, plus a chat whose answers
-point to the exact files and lines.
+Get to know any public GitHub repo. Paste a link and get an overview of the code, a guide for newcomers, and
+a chat that shows the exact lines behind every answer.
 
-**[Try it live](https://gitfamiliar.pages.dev)**
+**[Try it live](https://gitfamiliar.pages.dev)** · no login, no setup
 
-## Run it locally
+<!-- After recording the GIF with docs/demo.md, remove this line and the one below.
+![Asking a question about a repo and opening the cited lines](docs/demo.gif)
+-->
 
-You need Python 3.14 and Node 24.
+The free server sleeps when nobody visits, so the first page can take a minute.
 
-**Backend**, from `backend/`:
+## What it does
 
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements-dev.txt
-.venv/bin/uvicorn app.main:app --reload
+- **Overview:** languages, where the program starts, what it's built with, how to run it and how the folders
+  are organized. Plain code finds all of this, without AI.
+- **Guide:** what the project does, how it fits together, its key parts and what to read first.
+- **Chat:** ask about the code. Click a citation to see the lines, or open them on GitHub.
+- **First contribution:** open issues that nobody is assigned to, and where to begin with the one you pick.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Repo from GitHub] --> B[Keep code and docs,<br>skip junk]
+    B --> C[Split into chunks<br>with line numbers]
+    C --> D[Gemini embeddings,<br>saved in SQLite]
+    Q[Question] --> S[Search by meaning<br>and by keywords]
+    D --> S
+    S --> W[Gemini writes claims<br>with citations]
+    W --> V{Checked<br>by code}
+    V -->|passes| R[Answer]
+    V -.->|nothing passes:<br>reword once| S
+    V -->|still nothing| N[Not found]
 ```
 
-The API runs on http://localhost:8000, with interactive docs at http://localhost:8000/docs.
-
-**Frontend**, from `frontend/` in a second terminal:
-
-```bash
-npm install
-npm run dev
-```
-
-Open http://localhost:5173 and paste a repo. Its page has the same address as on GitHub, such as
-http://localhost:5173/pallets/flask.
-
-## How it's organized
-
-- `backend/core/` holds the logic: downloading a repo and choosing its files, and later searching and
-  answering. It knows nothing about the web, so other tools can use it too.
-- `backend/app/` is the API, a thin layer on top.
-- `frontend/` is the website. `frontend/functions/` runs on Cloudflare and passes API calls on to the
-  backend.
-
-To put it online for free, see [docs/deploy.md](docs/deploy.md).
-
-## Try the download
-
-From `backend/`, this shows which files of a repo are kept and why the others are skipped:
-
-```bash
-.venv/bin/python -m scripts.fetch_repo https://github.com/pallets/flask
-```
-
-This shows the chunks that will be searched and cited. Add a path to print the chunks of one file:
-
-```bash
-.venv/bin/python -m scripts.show_chunks https://github.com/pallets/flask src/flask/app.py
-```
-
-## Index a repo
-
-This needs a free [Gemini API key](https://aistudio.google.com/apikey). Copy `backend/.env.example`
-to `backend/.env`, add the key there and restart the backend. Then paste a repo on the website, or use
-the API directly at http://localhost:8000/docs.
-
-Or index it from the terminal, from `backend/`:
-
-```bash
-.venv/bin/python -m scripts.index_repo pallets/click
-```
-
-Every chunk uses one request of Gemini's free quota, so large repos take several minutes. If it is
-interrupted, start the same repo again and it goes on where it stopped. The result is saved in
-`backend/local.db`, or in Turso (SQLite in the cloud) if that is set in `backend/.env`.
-
-A saved repo is reused, so opening it again costs nothing. Once it is a day old, its page offers to check
-for new code. Only the parts that changed are read again, and the old version stays usable until the new
-one is ready.
-
-## Limits
-
-These keep a public demo within the free tiers. Change them in `backend/.env`.
-
-| Limit | Default |
-| --- | --- |
-| New repos per visitor | 5 an hour |
-| New guides per visitor | 5 an hour |
-| Questions and contribution plans per visitor | 30 an hour |
-| Parts read, for everyone together | 800 a day, so that questions keep working |
-
-Visitors are told apart by their IP address, which is kept in memory for up to an hour.
-
-## The overview
-
-Beside the chat, the page of a repo shows its languages, where it starts, what it is built with, how to run
-it and how its folders are organized. It is already there while the repo is still being read.
-
-Plain code finds all of this, without AI. It reads package files such as `package.json`, `pyproject.toml`
-and `go.mod`, the commands in the README, and typical starting points such as `func main()`. It only names
-well-known frameworks, and shows commands exactly as the repo wrote them. To see it in the terminal, without
-a Gemini key:
-
-```bash
-.venv/bin/python -m scripts.show_overview pallets/flask
-```
-
-## The guide
-
-One click has Gemini write a guide for someone new to the repo: what it does, how it fits together, its key
-parts and what to read first. It takes about 10 seconds and is saved for everyone, until the repo is updated.
-
-Plain code picks what Gemini gets to see: the README, package files, the places where programs start, the
-code that handles requests or commands, and the files that most others import. The guide then goes through
-the same checks as an answer. To write one in the terminal, for a repo that has been indexed:
-
-```bash
-.venv/bin/python -m scripts.write_guide pallets/click
-```
-
-## A first contribution
-
-Another click finds up to six open issues that nobody is assigned to. Those with a label such as "good first
-issue" come first. For the issue you pick, Gemini gets its text and the code that fits it, and suggests which
-files to read and where to begin. It checks first whether the issue asks for a change at all: questions get
-no plan. The plan goes through the same checks as an answer, and the page says that it is only a suggestion.
-
-```bash
-.venv/bin/python -m scripts.plan_issue gorilla/mux
-.venv/bin/python -m scripts.plan_issue gorilla/mux 781
-```
-
-GitHub allows 10 of these searches a minute without a token. An optional `GITHUB_TOKEN` in `backend/.env`
-raises that to 30.
-
-## Ask a question
-
-On the repo's page on the website. Click a citation to see the lines in their file. You can also ask from
-the terminal:
-
-```bash
-.venv/bin/python -m scripts.ask_repo pallets/click "how are options parsed?"
-```
-
-To see only which code is closest to a question, without an answer:
-
-```bash
-.venv/bin/python -m scripts.search_repo pallets/click "how are options parsed?"
-```
+1. **Read:** the repo is downloaded as one archive. Dependencies, build output, lockfiles and other junk are
+   left out.
+2. **Search:** FAISS finds the chunks closest in meaning, and a small keyword search adds those that share
+   the exact words of the question.
+3. **Answer:** a LangGraph loop has Gemini write an answer in a fixed structure, checks it, and tries once
+   more if nothing holds up.
 
 ## How it avoids making things up
 
-- The code is searched by meaning and by keywords, so that Gemini gets the parts that matter.
-- Gemini only sees code that was found in the repo, and is told to say so if that doesn't answer the
-  question.
-- Plain code then checks every claim. Its citations must point to lines that Gemini was given, and
-  every name in `backticks` must appear in that code. Anything else is not shown.
-- If nothing passes, the search is reworded and tried once more. After that, the answer is "not found".
+- Gemini only gets code from the repo, and is told to say so if that doesn't answer the question.
+- Every claim needs a citation. Plain code checks that the cited lines exist and were among those that
+  Gemini was given.
+- Every name in `backticks` must appear in that code.
+- Claims that fail are not shown. If none is left, the answer is "not found".
 
-These checks prove that a citation is real, not that the lines support the claim. That was measured
-instead.
+Guides and contribution plans go through the same checks. They prove that a citation is real, but not that
+the lines support the claim. So that was measured.
 
 ## How good are the answers?
 
-36 questions about four real repos, with expected answers looked up in the code first:
+36 questions about four real repos, with the expected answers looked up in the code first:
 
 | | Questions | Good answers |
 | --- | --- | --- |
 | The repo has the answer | 28 | 26 right |
 | The repo has no answer | 8 | 5 correctly refused |
 
-The 5 misses were incomplete, or said "it doesn't do that" instead of "not found". None of the 44 claims
-was false, and for 41 of them the cited lines show everything the claim says.
-[Every question, the method and what changed because of it](docs/evaluation.md)
+The other 5 were incomplete, or said "it doesn't do that" instead of "not found". None of the 44 claims was
+false, and for 41 of them the cited lines show everything the claim says.
 
-Four guides were checked the same way: 53 of their 55 claims were right, and 2 had a wrong detail. Of 13
-real issues, 9 got a plan that led to the right code, and the 4 that were questions got none.
+The evaluation also led to better search: before, 26 of the 36 were good, now it is 31. In four guides, 53 of
+55 claims were right. [The method, every question and the limits of this test](docs/evaluation.md)
 
-## Tests
+## Built with
 
-From `backend/`:
+| Part | Technology |
+| --- | --- |
+| Website | React, TypeScript, Vite, React Router, on Cloudflare Pages |
+| API | Python, FastAPI, Pydantic, in Docker on Render, with OpenAPI docs |
+| AI | Gemini for embeddings and structured output, LangGraph, FAISS |
+| Database | SQLite locally, Turso (SQLite in the cloud) once deployed |
+| Tests | pytest and Vitest, run by GitHub Actions on every push |
+
+Some details worth a look:
+
+- **Free tiers:** every chunk counts toward Gemini's 1,000 embeddings a day. Reading a repo is paced, can be
+  interrupted, and goes on where it stopped. An update only embeds the chunks that changed.
+  ([`indexing.py`](backend/core/indexing.py))
+- **Untrusted input:** repos and issues come from strangers. Archives have size limits, code is never run,
+  and prompts treat the text as material and not as instructions. ([`archive.py`](backend/core/ingest/archive.py),
+  [`prompt.py`](backend/core/answers/prompt.py))
+- **A core without the web:** all logic is in [`backend/core/`](backend/core), which doesn't know FastAPI. The
+  scripts for the terminal use it too, and a test keeps it that way.
+
+## Run it locally
+
+You need Python 3.14, Node 24 and a free [Gemini API key](https://aistudio.google.com/apikey).
+
+Start the backend (http://localhost:8000, with API docs at `/docs`):
 
 ```bash
-.venv/bin/pytest
+cd backend
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+cp .env.example .env    # then add your GEMINI_API_KEY
+.venv/bin/uvicorn app.main:app --reload
 ```
 
-From `frontend/`:
+Start the website (http://localhost:5173) in a second terminal:
 
 ```bash
-npm run lint && npm test && npm run build
+cd frontend
+npm install
+npm run dev
 ```
+
+The tests need no key and no internet:
+
+```bash
+cd backend && .venv/bin/pytest
+```
+
+```bash
+cd frontend && npm run lint && npm test && npm run build
+```
+
+More: [scripts and limits](docs/development.md) · [deploy it for free](docs/deploy.md)
+
+## Limits
+
+- Repos can have up to about 1 MB of code. Docs and tests are left out first if there is too much.
+- Each question stands alone. Earlier ones are not remembered.
+- Everything runs on free tiers. When the AI quota for the day is used up, no more repos can be read until
+  the next day.
+- The demo uses Google's free AI tier, which may not be offered in the EEA, Switzerland or the UK, so
+  visitors from there are turned away.
