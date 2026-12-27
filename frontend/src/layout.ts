@@ -75,8 +75,9 @@ export interface Line {
 }
 
 const NUMBER_DISTANCE = 16
-/** Room between a box and the arrows that go around it. Each one has its own lane. */
-const LANES = [10, 16, 4, 22, 28]
+/** Arrows next to each other have their own lanes: beside a row, and between two boxes. */
+const LANES_BESIDE = [10, 16, 22, 28, 34]
+const LANES_BETWEEN = [0, 6, -6]
 
 interface Point {
   x: number
@@ -99,7 +100,7 @@ export function toLines(arrows: DiagramArrow[], rects: Map<string, Rect>): (Line
   }
 
   // First the way around other boxes, then where the arrows touch their own boxes.
-  const lanes = { left: 0, right: 0 }
+  const lanes = new Map<string, number>()
   const detours = arrows.map(({ start, end }, index) => {
     if (!sides[index]) return []
     const others = [...rects].filter(([name]) => name !== start && name !== end)
@@ -149,31 +150,56 @@ export function toLines(arrows: DiagramArrow[], rects: Map<string, Rect>): (Line
 }
 
 /**
- * An arrow behind a box looks as if it ended there. So it passes beside it. Returns the
- * corners on the way, and counts the lanes that are taken.
+ * An arrow behind a box looks as if it ended there. So it passes through the nearest gap of
+ * each row on its way. Returns the corners. `lanes` counts the arrows in each gap.
  */
-function goAround(from: Point, to: Point, boxes: Rect[], lanes: Record<'left' | 'right', number>) {
-  const corners: Point[] = []
+function goAround(from: Point, to: Point, boxes: Rect[], lanes: Map<string, number>): Point[] {
   const isDown = to.y > from.y
-  const onTheWay = boxes
-    .filter(({ top, height }) => top > Math.min(from.y, to.y) && top + height < Math.max(from.y, to.y))
-    .sort((a, b) => (isDown ? a.top - b.top : b.top - a.top))
-  let side: 'left' | 'right' | null = null
-  for (const { left, top, width, height } of onTheWay) {
+  const between = boxes.filter(
+    ({ top, height }) => top > Math.min(from.y, to.y) && top + height < Math.max(from.y, to.y),
+  )
+  const tops = [...new Set(between.map(({ top }) => top))].sort((a, b) => (isDown ? a - b : b - a))
+
+  const corners: Point[] = []
+  const ownLanes = new Map<string, number>()
+  for (const top of tops) {
+    const row = between.filter((box) => box.top === top).sort((a, b) => a.left - b.left)
+    const bottom = top + Math.max(...row.map(({ height }) => height))
     const last = corners.at(-1) ?? from
     const xAt = (y: number) => last.x + ((to.x - last.x) * (y - last.y)) / (to.y - last.y)
-    const crossings = [xAt(top), xAt(top + height)]
-    if (Math.max(...crossings) < left || Math.min(...crossings) > left + width) continue
+    const [near, far] = [xAt(top), xAt(bottom)].sort((a, b) => a - b)
+    if (!row.some(({ left, width }) => far > left && near < left + width)) continue
 
-    if (!side) {
-      const offCenter = (crossings[0] + crossings[1]) / 2 - (left + width / 2)
-      const isLeft = Math.abs(offCenter) < 1 ? lanes.left < lanes.right : offCenter < 0
-      side = isLeft ? 'left' : 'right'
-      lanes[side]++
+    // The gaps: left of the row, between its boxes, and right of it.
+    const end = row.at(-1)!
+    const gaps = [
+      { x: row[0].left, away: -1, key: 'left' },
+      ...row.slice(1).map((box, index) => {
+        const before = row[index]
+        const x = (before.left + before.width + box.left) / 2
+        return { x, away: 0, key: `${top} ${index}` }
+      }),
+      { x: end.left + end.width, away: 1, key: 'right' },
+    ]
+    const middle = (near + far) / 2
+    const used = (key: string) => lanes.get(key) ?? 0
+    const gap = gaps.reduce((best, other) => {
+      const isCloser = Math.abs(other.x - middle) - Math.abs(best.x - middle)
+      // If both are equally far, take the one with fewer arrows.
+      return isCloser < -1 || (isCloser <= 1 && used(other.key) < used(best.key)) ? other : best
+    })
+
+    // An arrow that passes several rows on the same side stays in its lane.
+    if (!ownLanes.has(gap.key)) {
+      ownLanes.set(gap.key, used(gap.key))
+      lanes.set(gap.key, used(gap.key) + 1)
     }
-    const room = LANES[Math.min(lanes[side], LANES.length) - 1]
-    const x = side === 'left' ? left - room : left + width + room
-    const both = [{ x, y: top }, { x, y: top + height }]
+    const lane = ownLanes.get(gap.key)!
+    const x =
+      gap.away === 0
+        ? gap.x + LANES_BETWEEN[lane % LANES_BETWEEN.length]
+        : gap.x + gap.away * LANES_BESIDE[Math.min(lane, LANES_BESIDE.length - 1)]
+    const both = [{ x, y: top }, { x, y: bottom }]
     corners.push(...(isDown ? both : both.reverse()))
   }
   return corners

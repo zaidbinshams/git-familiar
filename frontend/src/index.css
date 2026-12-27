@@ -489,7 +489,8 @@ ol.parts li::before {
 .box {
   position: relative; /* Above the arrows */
   display: grid;
-  flex: 0 1 12.5rem;
+  flex: 1 1 9.5rem;
+  max-width: 12.5rem;
   gap: 0.125rem;
   align-content: start;
   min-width: 8rem;

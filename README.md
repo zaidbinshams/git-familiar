@@ -5,7 +5,7 @@ a chat that shows the exact lines behind every answer.
 
 **[Try it live](https://gitfamiliar.pages.dev)** · no login, no setup
 
-![Opening a repo, reading its guide, asking a question and opening the cited lines](docs/demo.gif)
+![Opening a repo, looking at its architecture, asking a question and opening the cited lines](docs/demo.gif)
 
 The free server sleeps when nobody visits, so the first page can take a minute or two.
 
@@ -140,3 +140,7 @@ More: [scripts and limits](docs/development.md) · [deploy it for free](docs/dep
   the next day.
 - The demo uses Google's free AI tier, which may not be offered in the EEA, Switzerland or the UK, so
   visitors from there are turned away.
+
+## License
+
+[MIT](LICENSE)
