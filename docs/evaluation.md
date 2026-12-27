@@ -115,6 +115,9 @@ Diagrams were drawn for eight repos, and each arrow was compared with the line b
 - **What this doesn't show:** how complete a diagram is. The one of `git-familiar` leaves out the arrow from
   the API to the core. The words on an arrow come from AI and can say too much: "loads and saves" when that
   part only loads.
+- **On the live site,** three more diagrams had 17 arrows. All showed a real connection, but the line of one
+  proved nothing: `options.setdefault(...)` is a method of every dictionary. Names of built-in methods don't
+  count since then, and diagrams with older rules are drawn again.
 - The rules were improved with these repos, so they are not an independent test. `express` was drawn once
   more after its last fix. Every drawing is a bit different: another one can choose other boxes.
 

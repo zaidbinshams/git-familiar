@@ -48,6 +48,11 @@ class Arrow(BaseModel):
     citations: list[Citation]
 
 
+# Raise this when the rules for arrows change. Older diagrams are then drawn again.
+RULES = 2
+
+
 class Diagram(BaseModel):
+    rules: int = Field(1, description="The version of the rules for arrows")
     boxes: list[Box]
     arrows: list[Arrow]

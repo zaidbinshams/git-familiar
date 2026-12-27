@@ -31,19 +31,27 @@ class Written[T]:
         save: Callable[[int, str], None],
         write: Write[T],
         chat: ChatModel,
+        is_current: Callable[[T], bool] = lambda _: True,
     ):
-        """`read` and `save` are methods of the storage. They use the repo's id."""
+        """`read` and `save` are methods of the storage. They use the repo's id.
+
+        What is not `is_current` counts as not written yet.
+        """
         self._json: TypeAdapter[T] = TypeAdapter(kind)
         self._storage = storage
         self._read = read
         self._save = save
         self._write = write
         self._chat = chat
+        self._is_current = is_current
         self._writing: dict[int, asyncio.Task[T]] = {}  # By repo id
 
     async def find(self, saved: StoredRepo) -> Found[T] | None:
         text = await asyncio.to_thread(self._read, saved.id)
-        return Found(self._json.validate_json(text)) if text else None
+        if not text:
+            return None
+        value = self._json.validate_json(text)
+        return Found(value) if self._is_current(value) else None
 
     def is_writing(self, saved: StoredRepo) -> bool:
         return saved.id in self._writing

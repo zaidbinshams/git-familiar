@@ -83,6 +83,19 @@ COMMON = {
 }  # fmt: skip
 
 
+# Methods that every text, list or dictionary has. `options.setdefault(...)` says nothing
+# about a class of the repo that has a `setdefault` too.
+BUILT_IN = {
+    name for kind in (str, bytes, list, dict, set, int, object) for name in dir(kind)
+} | {
+    "concat", "every", "filter", "flat", "flatMap", "forEach", "fromEntries", "includes",
+    "indexOf", "keys", "lastIndexOf", "localeCompare", "match", "matchAll", "padEnd",
+    "padStart", "push", "reduce", "repeat", "replaceAll", "search", "shift", "slice", "some",
+    "splice", "startsWith", "endsWith", "substring", "toString", "trim", "unshift", "valueOf",
+    "then", "catch", "finally", "apply", "bind", "hasOwnProperty",
+}  # fmt: skip
+
+
 @dataclass
 class Link:
     """`start` uses `end`. Both are paths."""
@@ -180,6 +193,7 @@ def _definitions(text: str) -> set[str]:
         for name in names
         if len(name) >= MIN_NAME_LENGTH
         and name.lower() not in COMMON
+        and name not in BUILT_IN
         and not name.startswith("__")  # Python's own, such as __init__
     }
 

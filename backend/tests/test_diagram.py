@@ -85,6 +85,8 @@ def test_finds_a_link_with_its_line(files, expected):
         {"a.go": "// calls loadAll()\n/*\nloadAll()\n*/", "b.go": "func loadAll() {}"},
         {"a.py": 'from b import Cart\nx = "Cart"', "b.py": "class Cart: ..."},
         {"a.py": "import b\nit()", "b.py": '"""A\nclass that does it"""'},
+        # A method that every dictionary has
+        {"a.py": "import b\noptions.setdefault(1, 2)", "b.py": "class Globals:\n    def setdefault(self): ..."},
         # A field with the same name, and a word that is too common
         {"a.go": "type X struct {\n  showAll bool\n}", "b.go": "func showAll() {}"},
         {"a.go": "x.load()", "b.go": "func load() {}"},

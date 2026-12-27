@@ -15,7 +15,15 @@ from core.answers.checker import check_claim, names_exist, words_in
 from core.answers.models import Citation
 from core.chunking import Chunk
 from core.diagram.links import Link, find_links, main_definition, uses
-from core.diagram.models import Arrow, Box, Diagram, DraftArrow, DraftBox, DraftDiagram
+from core.diagram.models import (
+    RULES,
+    Arrow,
+    Box,
+    Diagram,
+    DraftArrow,
+    DraftBox,
+    DraftDiagram,
+)
 from core.diagram.prompt import DIAGRAM_INSTRUCTIONS, diagram_request
 from core.guide.select import choose_passages, code_by_importance
 from core.ingest.selection import SourceFile
@@ -43,7 +51,7 @@ async def draw_diagram(
     if len({path for link in links for path in (link.start, link.end)}) < MIN_BOXES:
         return None  # Not worth a request
 
-    best = Diagram(boxes=[], arrows=[])
+    best = Diagram(rules=RULES, boxes=[], arrows=[])
     try:
         async with asyncio.timeout(TIMEOUT_SECONDS):
             passages = await asyncio.to_thread(choose_passages, files)
@@ -94,6 +102,7 @@ def check_diagram(
     # A box without arrows only raises questions.
     connected = {name for pair in arrows for name in pair}
     return Diagram(
+        rules=RULES,
         boxes=[box for box in boxes.values() if box.name in connected],
         arrows=list(arrows.values()),
     )

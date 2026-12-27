@@ -20,7 +20,7 @@ from app.routers import contribute, diagram, files, guide, overview, questions, 
 from app.storage import open_storage
 from app.written import Written
 from core.answers.loop import Answerer
-from core.diagram.models import Diagram
+from core.diagram.models import RULES, Diagram
 from core.diagram.write import draw_diagram
 from core.guide.models import Guide
 from core.guide.write import write_guide
@@ -61,6 +61,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         storage.save_diagram,
         draw_diagram,
         chat,
+        is_current=lambda diagram: diagram is None or diagram.rules == RULES,
     )
     app.state.contributions = Contributions(
         app.state.indexes, embedder, chat, settings.github_token.get_secret_value()

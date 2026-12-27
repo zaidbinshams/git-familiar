@@ -54,6 +54,16 @@ def test_a_diagram_is_drawn_once_and_kept_after_a_restart(use_chat):
     assert len(chat.requests) == 1
 
 
+def test_a_diagram_with_old_rules_is_drawn_again(use_chat, monkeypatch):
+    use_chat(draft(), draft())
+    with TestClient(app) as client:
+        client.post(URL)
+    monkeypatch.setattr(main, "RULES", 99)
+    with TestClient(app) as client:
+        assert client.get(URL).json()["is_drawn"] is False
+        assert client.post(URL).json()["is_drawn"] is True
+
+
 def test_a_repo_that_is_too_small_is_remembered_too(use_chat, github):
     github.files = {"a.py": "a = 1"}
     use_chat()
