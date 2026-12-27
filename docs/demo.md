@@ -1,7 +1,10 @@
 # Recording the demo GIF
 
-About 25 seconds, without sound. It shows the one thing that matters most: an answer, and the real lines
-behind it.
+[`demo.gif`](demo.gif) shows the one thing that matters most: an answer, and the real lines behind it. It was
+recorded on the live site on 2026-12-27 by a script that controlled the browser. The mouse pointer is drawn
+in, and the wait for the answer was shortened from 3 seconds to 1.
+
+This is how to record a new one by hand, for example after the design has changed. It takes about 25 seconds.
 
 ## Before you record
 
@@ -47,5 +50,4 @@ that the README loads quickly. If it is larger, use `fps=8` or `scale=720`.
 
 ## Put it in the README
 
-Save it as `docs/demo.gif`. Then delete the two comment lines around the picture at the top of the
-[README](../README.md).
+Save it as `docs/demo.gif`, in place of the old one. The [README](../README.md) shows it at the top.

@@ -5,9 +5,7 @@ a chat that shows the exact lines behind every answer.
 
 **[Try it live](https://gitfamiliar.pages.dev)** · no login, no setup
 
-<!-- After recording the GIF with docs/demo.md, remove this line and the one below.
-![Asking a question about a repo and opening the cited lines](docs/demo.gif)
--->
+![Opening a repo, reading its guide, asking a question and opening the cited lines](docs/demo.gif)
 
 The free server sleeps when nobody visits, so the first page can take a minute.
 
