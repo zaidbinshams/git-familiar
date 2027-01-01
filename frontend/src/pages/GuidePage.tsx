@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import ErrorPanel from '../components/ErrorPanel'
 import Guide from '../components/Guide'
+import RepoName from '../components/RepoName'
 import { useCodePanel } from '../useCodePanel'
 import { useIsSlow } from '../useIsSlow'
 import { useRepoStatus } from '../useRepoStatus'
@@ -26,12 +27,7 @@ export default function GuidePage() {
 
   return (
     <main>
-      <h1 className="repo-name">
-        <a href={`https://github.com/${owner}/${name}`}>
-          <span>{owner}/</span>
-          {name}
-        </a>
-      </h1>
+      <RepoName owner={owner} name={name} />
       {error && <ErrorPanel error={error} onRetry={follow} />}
       {!status && !error && (
         <p role="status">

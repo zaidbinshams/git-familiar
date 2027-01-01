@@ -19,6 +19,8 @@ beforeEach(() => {
   hasGuide = false
   health = async () => Response.json({ status: 'ok' })
   vi.stubGlobal('fetch', vi.fn(fakeServer))
+  // Missing in the test browser
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
   window.history.replaceState(null, '', '/')
 })
 

@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import RepoName from './components/RepoName'
 import Workspace from './components/Workspace'
 import { ANSWER, DIAGRAM, GUIDE, ISSUES, OVERVIEW, PLAN, READY } from './test-data'
 import type { Answer, RepoStatus } from './types'
@@ -83,6 +84,38 @@ function ask(question: string) {
   fireEvent.change(field, { target: { value: question } })
   fireEvent.keyDown(field, { key: 'Enter' })
 }
+
+test('the name of the repo is in the column that stays in view', () => {
+  render(<Workspace status={READY} onUpdating={() => {}} />)
+
+  const title = screen.getByRole('heading', { level: 1, name: 'octocat/hello' })
+  expect(within(title).getByRole('link').getAttribute('href')).toBe(
+    'https://github.com/octocat/hello',
+  )
+  expect(title.parentElement!.contains(screen.getByLabelText('Ask about the code'))).toBe(true)
+  expect(title.parentElement!.contains(screen.getByRole('complementary'))).toBe(false)
+})
+
+test('the page scrolls to below the name, however high it is', () => {
+  let report = () => {}
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: () => void) {
+        report = callback
+      }
+      observe() {}
+      disconnect() {}
+    },
+  )
+  const { unmount } = render(<RepoName owner="octocat" name="hello" />)
+  Object.defineProperty(screen.getByRole('heading'), 'offsetHeight', { value: 97 })
+  report()
+  expect(document.documentElement.style.scrollPaddingTop).toBe('97px')
+
+  unmount()
+  expect(document.documentElement.style.scrollPaddingTop).toBe('')
+})
 
 test('answers a question, claim by claim', async () => {
   render(<Workspace status={READY} onUpdating={() => {}} />)

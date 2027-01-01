@@ -7,6 +7,7 @@ import Contribute from './Contribute'
 import Diagram from './Diagram'
 import Guide from './Guide'
 import Overview from './Overview'
+import RepoName from './RepoName'
 import RepoSummary from './RepoSummary'
 
 interface Props {
@@ -17,7 +18,7 @@ interface Props {
   children?: ReactNode
 }
 
-/** The page of a downloaded repo: the chat, and beside it what there is to know. */
+/** The page of a downloaded repo: its name and the chat, and beside them what there is to know. */
 export default function Workspace({ status, onUpdating, children }: Props) {
   const { owner, name } = status
   const { overview, problem, retry } = useOverview(owner, name, status.details?.commit)
@@ -25,9 +26,12 @@ export default function Workspace({ status, onUpdating, children }: Props) {
 
   return (
     <div className="workspace">
-      {children ?? (
-        <Chat owner={owner} name={name} open={open} onOpen={openCode} />
-      )}
+      <div className="side">
+        <RepoName owner={owner} name={name} />
+        {children ?? (
+          <Chat owner={owner} name={name} open={open} onOpen={openCode} />
+        )}
+      </div>
       <aside>
         {/* Keeps its place behind the code, so that the page doesn't jump. */}
         <div className="about" style={{ visibility: open ? 'hidden' : undefined }}>

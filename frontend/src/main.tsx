@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/bricolage-grotesque/index.css'
+import '@fontsource-variable/rubik/wght.css'
 import '@fontsource/commit-mono/latin-400.css'
 import './index.css'
 import App from './App.tsx'

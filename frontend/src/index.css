@@ -17,7 +17,7 @@
   --mono: 'Commit Mono', ui-monospace, Menlo, Consolas, monospace;
   --radius: 8px;
 
-  font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  font-family: 'Rubik Variable', system-ui, sans-serif;
   line-height: 1.5;
   color: var(--text);
   background: var(--page);
@@ -659,8 +659,24 @@ ol.parts li::before {
 /* --- Chat and code --- */
 
 .workspace {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 3rem;
+}
+
+/* Below each other, the name belongs to the whole page, so it stays until the end. */
+.workspace > .side {
+  display: contents;
+}
+
+/* Stays in view. The text scrolls away behind it. */
+.workspace .repo-name {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  margin: -1.25rem 0 -1.25rem;
+  padding: 1.25rem 0 0.75rem;
+  background: var(--page);
 }
 
 .chat {
@@ -680,7 +696,7 @@ aside > * {
 
 article {
   margin-bottom: 2.5rem;
-  scroll-margin-top: 1.5rem;
+  scroll-margin-top: 0.75rem;
   overflow-wrap: anywhere;
 }
 
@@ -747,7 +763,7 @@ textarea {
   display: block;
   width: 100%;
   font: inherit;
-  resize: vertical;
+  resize: none; /* A longer question scrolls */
 }
 
 .ask-row {
@@ -865,7 +881,16 @@ textarea {
   }
 
   .workspace {
+    display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .workspace > .side {
+    display: block;
+  }
+
+  .workspace .repo-name {
+    margin-bottom: 1.25rem;
   }
 
   /* Stays in view beside the long overview. With answers, it scrolls like any page. */
