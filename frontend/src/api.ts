@@ -10,6 +10,7 @@ import type {
   RepoGuide,
   RepoStatus,
 } from './types'
+import { MAX_WAKING_MS, pause } from './waiting'
 
 // Once deployed, /api on our own address is passed on to the backend.
 const DEFAULT_URL = import.meta.env.DEV ? 'http://localhost:8000' : ''
@@ -125,11 +126,34 @@ function repoPath(owner: string, name: string): string {
   return `/api/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`
 }
 
-/** Free hosting puts an idle server to sleep. Call this early to wake it up. */
-export function wakeServer(): void {
-  fetch(`${API_URL}/api/health`).catch(() => {
-    // If it is really down, the next request will report it.
-  })
+let isWaking = false
+
+/**
+ * Free hosting puts an idle server to sleep. Call this early to wake it up.
+ *
+ * While the server sleeps, its host refuses many requests at once, and those don't wake it.
+ * So this keeps asking until one gets through, which then takes about half a minute.
+ */
+export async function wakeServer(): Promise<void> {
+  if (isWaking) return
+  isWaking = true
+  const startedAt = Date.now()
+  try {
+    while (Date.now() - startedAt < MAX_WAKING_MS) {
+      const answer = await fetch(`${API_URL}/api/health`, { cache: 'no-store' })
+      if (answer.status !== 503) return
+      // Redirected to the server's own address, where fewer requests are refused: see
+      // functions/api. With "no-cors" we can send it, but not see how it was answered.
+      await fetch(`${API_URL}/api/health?wake`, { mode: 'no-cors', cache: 'no-store' }).catch(
+        () => {}, // Perhaps blocked by the browser. The loop goes on without it.
+      )
+      await pause(1000)
+    }
+  } catch {
+    // The visitor is offline. The next request will report it.
+  } finally {
+    isWaking = false
+  }
 }
 
 function post<T>(path: string, body: object, signal?: AbortSignal): Promise<T> {
@@ -153,6 +177,8 @@ async function callApi<T>(path: string, init: RequestInit): Promise<T> {
   // A proxy in front of the API may answer with something that isn't JSON.
   const body = await response.json().catch(() => null)
   if (response.ok && body) return body
+  // It may also have fallen asleep while the page was open.
+  if (body?.code === 'server_waking') wakeServer()
   if (body?.code) throw new ApiError(body.code, body.message)
   throw new ApiError('unknown', `The server answered with status ${response.status}.`)
 }

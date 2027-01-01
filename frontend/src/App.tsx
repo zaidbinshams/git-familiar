@@ -1,9 +1,15 @@
+import { useEffect } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router'
+import { wakeServer } from './api'
 import GuidePage from './pages/GuidePage'
 import HomePage from './pages/HomePage'
 import RepoPage from './pages/RepoPage'
 
 export default function App() {
+  useEffect(() => {
+    wakeServer()
+  }, [])
+
   return (
     <BrowserRouter>
       <header>

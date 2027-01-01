@@ -9,7 +9,11 @@ Both redeploy on every push to `main`. Neither needs a payment card.
 
 **Good to know**
 
-- Render's free server sleeps after 15 minutes without visitors and takes about a minute to wake.
+- Render's free server sleeps after 15 minutes without visitors and takes about half a minute to wake.
+  While it sleeps, Render refuses many requests at once, above all those that come through Cloudflare, and
+  they don't wake it. So every page calls `/api/health` as soon as it opens, in turn through Cloudflare and
+  directly from the visitor's browser, until one gets through. This shows the backend's address to
+  visitors, but everything else there needs the proxy secret.
   Repos that were being read stop there. Finished parts are kept, and an open page carries on by itself.
 - Use a separate Gemini project for the demo. Gemini counts its limits per project, so visitors then don't
   use up your own quota.
@@ -94,7 +98,7 @@ They stay saved in Turso, so visitors can ask questions about them at once.
 
 ## 5. Check the live site
 
-1. Open `https://<name>.pages.dev/api/health`. After a quiet period, give it a minute.
+1. Open the home page, wait a minute, then open `https://<name>.pages.dev/api/health`.
 2. Open an example, ask a question and click a citation.
 3. Reload the page of a repo, such as `https://<name>.pages.dev/pallets/flask`.
 4. If you have a VPN, connect through Germany and paste a repo. You should read that the demo may not be
@@ -105,7 +109,7 @@ They stay saved in Turso, so visitors can ask questions about them at once.
 | You see | Likely cause |
 | --- | --- |
 | "Please use the website." on the website itself | `PROXY_SECRET` differs between Render and Cloudflare |
-| "Can't reach the server" | The backend is waking up, or `BACKEND_URL` is wrong |
+| "The server is still asleep" | `BACKEND_URL` is wrong, or the backend doesn't start. Open its own `/api/health` and look at Render's log |
 | The page loads but `/api/health` shows the website | The root directory isn't `frontend`, so `functions/` wasn't found |
 | "Saved repos are not available right now." | The Turso URL or token is wrong or expired. Render's log says which |
 | Repos are gone after a while | `TURSO_DATABASE_URL` is missing, so they were saved on Render's own disk, which is wiped |

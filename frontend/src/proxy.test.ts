@@ -16,8 +16,10 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function visit(country: string | null | undefined, init?: RequestInit) {
-  const request = new Request('https://site.example/api/repos/octocat/hello/file?path=a%20b.py', init)
+const FILE = '/api/repos/octocat/hello/file?path=a%20b.py'
+
+function visit(country: string | null | undefined, init?: RequestInit, path = FILE) {
+  const request = new Request(`https://site.example${path}`, init)
   return onRequest({ request: Object.assign(request, { cf: { country } }), env })
 }
 
@@ -87,4 +89,25 @@ test('an error of our own with the same status stays as it is', async () => {
 
   expect(response.status).toBe(502)
   expect((await response.json()).code).toBe('github_unavailable')
+})
+
+test('sends the browser to the backend itself to wake it up', async () => {
+  const response = await visit('IN', undefined, '/api/health?wake')
+
+  expect(response.status).toBe(307)
+  expect(response.headers.get('Location')).toBe('https://backend.example/api/health')
+  expect(JSON.stringify([...response.headers])).not.toContain('test-secret')
+  expect(backend).not.toHaveBeenCalled()
+})
+
+test('a blocked visitor is not sent to the backend either', async () => {
+  const response = await visit('DE', undefined, '/api/health?wake')
+
+  expect(response.status).toBe(451)
+  expect(response.headers.get('Location')).toBeNull()
+})
+
+test.each(['/api/health', '/api/repos/octocat/hello?wake'])('passes %s on as usual', async (path) => {
+  expect((await visit('IN', undefined, path)).status).toBe(200)
+  expect(String(backend.mock.calls[0][0])).toBe(`https://backend.example${path}`)
 })

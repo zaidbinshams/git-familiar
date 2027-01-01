@@ -1,10 +1,11 @@
 // Runs on Cloudflare for every request to /api/... and passes it on to the backend.
 //
-// It has three jobs:
+// It has four jobs:
 // 1. Turn away visitors from regions where Google's terms don't allow the free Gemini
 //    tier: https://ai.google.dev/gemini-api/terms
 // 2. Add a secret, so the backend can refuse requests that try to go around this check.
 // 3. Pass on the visitor's address, so the backend can limit repos and questions per visitor.
+// 4. Tell the visitor's browser where the backend is, so that it can wake it up.
 
 interface Env {
   /** Such as https://my-service.onrender.com */
@@ -45,6 +46,13 @@ export async function onRequest({ request, env }: Context): Promise<Response> {
   }
 
   const { pathname, search } = new URL(request.url)
+  if (pathname === '/api/health' && search === '?wake') {
+    // While the free server sleeps, Render refuses most requests that come from here, and
+    // those don't wake it. More of those sent by a browser get through. They can only use
+    // the health check, because everything else needs the secret.
+    return Response.redirect(new URL('/api/health', env.BACKEND_URL).href, 307)
+  }
+
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD'
   try {
     const response = await fetch(new URL(pathname + search, env.BACKEND_URL), {

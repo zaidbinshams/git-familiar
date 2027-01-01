@@ -2,11 +2,7 @@ import { useEffect, useState } from 'react'
 import { ApiError, getRepoStatus, indexRepo } from './api'
 import { minutesLeft, type Moment } from './estimate'
 import type { RepoStatus } from './types'
-
-const POLL_MS = 2000
-
-// The free server usually wakes up within a minute, but sometimes needs longer.
-const MAX_WAKING_MS = 150_000
+import { MAX_WAKING_MS, pause, POLL_MS } from './waiting'
 
 interface Result {
   status: RepoStatus | null
@@ -111,15 +107,4 @@ export function useRepoStatus(owner: string, name: string) {
 function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error
   return new ApiError('unknown', 'Something unexpected happened. Try again.')
-}
-
-/** Ends early when the visitor leaves the page. */
-function pause(ms: number, signal: AbortSignal): Promise<void> {
-  return new Promise((resolve) => {
-    const timer = setTimeout(resolve, ms)
-    signal.addEventListener('abort', () => {
-      clearTimeout(timer)
-      resolve()
-    })
-  })
 }

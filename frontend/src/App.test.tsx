@@ -10,12 +10,14 @@ type Answer = Partial<RepoStatus> | { http: number; code: string } | Error
 let answers: Answer[]
 let posted: string[]
 let hasGuide: boolean
+let health: (url: string) => Promise<Response>
 
 beforeEach(() => {
   vi.useFakeTimers()
   answers = []
   posted = []
   hasGuide = false
+  health = async () => Response.json({ status: 'ok' })
   vi.stubGlobal('fetch', vi.fn(fakeServer))
   window.history.replaceState(null, '', '/')
 })
@@ -27,7 +29,7 @@ afterEach(() => {
 })
 
 async function fakeServer(url: string, init?: RequestInit): Promise<Response> {
-  if (url.endsWith('/api/health')) return Response.json({ status: 'ok' })
+  if (url.includes('/api/health')) return health(url)
   if (url.endsWith('/overview')) return Response.json(OVERVIEW)
   if (url.endsWith('/diagram')) return Response.json({ ...DIAGRAM, is_drawn: false, diagram: null })
   if (url.endsWith('/guide')) return Response.json(hasGuide ? GUIDE : { ...GUIDE, guide: null })
@@ -38,6 +40,10 @@ async function fakeServer(url: string, init?: RequestInit): Promise<Response> {
     return Response.json({ code: answer.code, message: 'Details.' }, { status: answer.http })
   }
   return Response.json({ ...READY, details: null, chunks_done: 0, chunks_total: 0, ...answer })
+}
+
+async function neverAnswers(url: string): Promise<Response> {
+  return url.includes('/api/health') ? health(url) : new Promise(() => {})
 }
 
 const NOT_INDEXED: Answer = { http: 404, code: 'repo_not_indexed' }
@@ -88,7 +94,7 @@ test('a wrong link is explained at the field, which gets the focus', async () =>
 
 test('explains why the first request can take long', async () => {
   await open('/')
-  vi.stubGlobal('fetch', () => new Promise(() => {}))
+  vi.stubGlobal('fetch', neverAnswers)
 
   await submit('octocat/hello')
   await wait(5000)
@@ -215,7 +221,7 @@ test('an example leads to its page without starting anything', async () => {
 })
 
 test('says that the server is waking up when a page takes long', async () => {
-  vi.stubGlobal('fetch', () => new Promise(() => {}))
+  vi.stubGlobal('fetch', neverAnswers)
   await open('/octocat/hello')
   expect(screen.queryByText(/waking up/)).toBeNull()
 
@@ -328,4 +334,110 @@ test('gives up on a server that does not wake up, and can try again', async () =
   const requests = vi.mocked(fetch).mock.calls.length
   await wait(60_000)
   expect(fetch).toHaveBeenCalledTimes(requests)
+})
+
+/** The calls that wake the server: 'site' through our own address, 'direct' to the server. */
+const wakeCalls = () =>
+  vi
+    .mocked(fetch)
+    .mock.calls.map(([url]) => String(url))
+    .filter((url) => url.includes('/api/health'))
+    .map((url) => (url.endsWith('?wake') ? 'direct' : 'site'))
+
+const refused = () => Response.json({ code: 'server_waking', message: '' }, { status: 503 })
+
+test.each(['/', '/octocat/hello', '/guide/octocat/hello'])(
+  'calls the server as soon as %s is opened, once if it is awake',
+  async (path) => {
+    answers = [READY]
+    await open(path)
+    await wait(10_000)
+
+    expect(wakeCalls()).toEqual(['site'])
+  },
+)
+
+test('keeps calling a sleeping server until it answers', async () => {
+  const replies = [refused(), refused(), refused(), refused(), Response.json({ status: 'ok' })]
+  health = async () => replies.shift()!
+  await open('/')
+  await wait(10_000)
+
+  expect(wakeCalls()).toEqual(['site', 'direct', 'site', 'direct', 'site'])
+})
+
+test('goes on when the browser blocks the direct call', async () => {
+  let isAwake = false
+  health = async (url) => {
+    if (url.endsWith('?wake')) throw OFFLINE
+    return isAwake ? Response.json({ status: 'ok' }) : refused()
+  }
+  await open('/')
+  await wait(2500)
+  isAwake = true
+  await wait(10_000)
+
+  expect(wakeCalls()).toEqual(['site', 'direct', 'site', 'direct', 'site', 'direct', 'site'])
+})
+
+test('waits for a call that is waking the server instead of sending more', async () => {
+  let wakeUp = () => {}
+  health = () => new Promise((resolve) => (wakeUp = () => resolve(Response.json({}))))
+  answers = [ASLEEP]
+  await open('/octocat/hello')
+  await wait(28_000)
+
+  expect(wakeCalls()).toEqual(['site'])
+  wakeUp() // So that the next test can send its own
+  await wait(0)
+})
+
+test('stops calling a server that does not wake up', async () => {
+  health = async () => refused()
+  await open('/')
+  await wait(160_000)
+  const calls = wakeCalls().length
+
+  await wait(60_000)
+
+  expect(calls).toBeGreaterThan(200)
+  expect(wakeCalls()).toHaveLength(calls)
+})
+
+test('wakes a server that fell asleep while the page was open', async () => {
+  answers = [{ http: 404, code: 'repo_not_indexed' }, ASLEEP]
+  await open('/octocat/hello')
+  expect(wakeCalls()).toHaveLength(1)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Read this repo' }))
+  await wait(0)
+
+  expect(wakeCalls()).toHaveLength(2)
+})
+
+test('a link pasted while the server sleeps is read once it is awake', async () => {
+  answers = [ASLEEP, ASLEEP, ASLEEP, ASLEEP, { state: 'downloading' }]
+  await open('/')
+  await submit('octocat/hello')
+  await wait(4500)
+  screen.getByText(/server is waking up/)
+  expect(window.location.pathname).toBe('/')
+
+  await wait(4000)
+
+  expect(window.location.pathname).toBe('/octocat/hello')
+})
+
+test('a pasted link is forgotten when the visitor opens another page meanwhile', async () => {
+  answers = [ASLEEP]
+  await open('/')
+  await submit('octocat/hello')
+  fireEvent.click(screen.getByRole('link', { name: 'pallets/flask' }))
+  const sent = posted.length
+
+  answers = [{ owner: 'pallets', name: 'flask' }]
+  await wait(10_000)
+
+  expect(posted).toHaveLength(sent)
+  expect(window.location.pathname).toBe('/pallets/flask')
 })
