@@ -1,8 +1,8 @@
 # Recording the demo GIF
 
 [`demo.gif`](demo.gif) shows the architecture of a repo, then the one thing that matters most: an answer, and
-the real lines behind it. A script that controlled the browser recorded it on 2026-12-27, with the data and
-answers of the live site. The mouse pointer is drawn in, and the wait for the answer was shortened from 2.4
+the real lines behind it. A script that controlled the browser recorded it on 2027-01-01, with the data and
+answers of the live site. The mouse pointer is drawn in, and the wait for the answer was shortened from 4.2
 seconds to 1.1.
 
 This is how to record a new one by hand, for example after the design has changed. It takes about 25 seconds.
@@ -22,10 +22,10 @@ This is how to record a new one by hand, for example after the design has change
 | Seconds | Do this | It shows |
 | --- | --- | --- |
 | 0–3 | Start on the home page. Click `zaidbinshams/delete-your-github`. | No login, no setup |
-| 3–10 | Scroll to **Architecture**. Point at an entry of the list, then scroll back up. | The diagram, and what an arrow means |
-| 10–14 | Ask: `What happens when too much of a roast fails validation?` | A question only the code can answer |
+| 3–10 | Scroll to **Architecture**. Point at an entry of the list. | The diagram, and what an arrow means |
+| 10–14 | Stay there, and ask in the box on the left: `What happens when too much of a roast fails validation?` | A question only the code can answer |
 | 14–18 | Wait for the answer. Cut most of the waiting out later. | Claims with citations |
-| 18–24 | Click the citation of `roaster.py`. Rest on the highlighted lines. | The proof |
+| 18–24 | Click a citation of `app/roaster.py`, not the one of its test. Rest on the highlighted lines. | The proof |
 | 24–27 | Click **View on GitHub**, or stop on the highlighted lines. | The lines are real |
 
 Move the mouse slowly and pause for a second after each click.
