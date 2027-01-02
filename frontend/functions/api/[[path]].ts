@@ -65,10 +65,11 @@ export async function onRequest({ request, env }: Context): Promise<Response> {
       },
       body: hasBody ? await request.text() : undefined,
     })
-    // While the free server wakes up, Render answers with a web page of its own. Our
-    // backend always sends JSON, also for errors.
+    // While the free server sleeps, Render answers by itself: with 429 when it refuses to
+    // wake it, or with 502 and up. Our backend sends JSON with these, so we can tell.
     const isJson = response.headers.get('Content-Type')?.includes('json')
-    if (response.status >= 502 && !isJson) return stillAsleep()
+    const isRefusal = response.status === 429 || response.status >= 502
+    if (isRefusal && !isJson) return stillAsleep()
     return new Response(response.body, {
       status: response.status,
       headers: {

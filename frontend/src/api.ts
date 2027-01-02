@@ -141,7 +141,8 @@ export async function wakeServer(): Promise<void> {
   try {
     while (Date.now() - startedAt < MAX_WAKING_MS) {
       const answer = await fetch(`${API_URL}/api/health`, { cache: 'no-store' })
-      if (answer.status !== 503) return
+      // 451: this region is blocked, so there is nothing to wait for.
+      if (answer.ok || answer.status === 451) return
       // Redirected to the server's own address, where fewer requests are refused: see
       // functions/api. With "no-cors" we can send it, but not see how it was answered.
       await fetch(`${API_URL}/api/health?wake`, { mode: 'no-cors', cache: 'no-store' }).catch(

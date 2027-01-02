@@ -368,6 +368,25 @@ test('keeps calling a sleeping server until it answers', async () => {
   expect(wakeCalls()).toEqual(['site', 'direct', 'site', 'direct', 'site'])
 })
 
+test.each([429, 500, 502])('keeps calling after an unexpected status %s', async (status) => {
+  let isAwake = false
+  health = async () => new Response('', { status: isAwake ? 200 : status })
+  await open('/')
+  await wait(500)
+  isAwake = true
+  await wait(10_000)
+
+  expect(wakeCalls()).toEqual(['site', 'direct', 'site'])
+})
+
+test('does not keep calling from a blocked region', async () => {
+  health = async () => Response.json({ code: 'region_blocked', message: '' }, { status: 451 })
+  await open('/')
+  await wait(10_000)
+
+  expect(wakeCalls()).toEqual(['site'])
+})
+
 test('goes on when the browser blocks the direct call', async () => {
   let isAwake = false
   health = async (url) => {

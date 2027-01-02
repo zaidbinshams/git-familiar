@@ -75,7 +75,7 @@ test('reports a backend that does not answer', async () => {
   expect((await response.json()).code).toBe('server_waking')
 })
 
-test.each([502, 503, 504])("explains Render's own page with status %s", async (status) => {
+test.each([429, 502, 503, 504])("explains Render's own page with status %s", async (status) => {
   const headers = { 'Content-Type': 'text/html; charset=utf-8' }
   backend.mockResolvedValue(new Response('<h1>Bad Gateway</h1>', { status, headers }))
 
@@ -89,6 +89,15 @@ test('an error of our own with the same status stays as it is', async () => {
 
   expect(response.status).toBe(502)
   expect((await response.json()).code).toBe('github_unavailable')
+})
+
+test('our own limit per visitor is not mistaken for a sleeping server', async () => {
+  backend.mockResolvedValue(Response.json({ code: 'too_many_requests' }, { status: 429 }))
+
+  const response = await visit('IN')
+
+  expect(response.status).toBe(429)
+  expect((await response.json()).code).toBe('too_many_requests')
 })
 
 test('sends the browser to the backend itself to wake it up', async () => {
